@@ -307,6 +307,17 @@ function retryGeo(){stops().forEach(s=>{if(s.lat==null||!s.ver){s.lat=null;s.lng
 // ---------- map ----------
 const COL={A:'#ea4335',B:'#f29900',C:'#3c6fb5'};
 const color=s=>s.st==='done'?'#2e9e4f':s.st==='skip'?'#8a8a8a':s.st==='attn'?'#FFCC00':!s.ver?'#7b3fa0':COL[s.pr];
+// Badge on the list, the card, and the map. Nothing is stored and s.n is never rewritten.
+// No stop completed yet: current order is still 1..N by position, original order is still s.n.
+// Once any stop is completed, remaining open stops are numbered 1..k in the order on screen, so the next one is #1.
+// Completed stops show a check. Skipped stops show a dash. Neither takes a remaining-sequence number.
+function seqOf(s){
+ const list=ordered();
+ if(!stops().some(x=>x.st==='done'))return view==='orig'?s.n:list.indexOf(s)+1;
+ if(s.st==='done')return '✓';
+ if(!open(s))return '–';
+ let k=0;for(const x of list)if(open(x)){k++;if(x.id===s.id)return k}
+ return ''}
 const pinHtml=(s,l,c)=>{const tg=(s.st==='done'||s.st==='skip')?'':tagOf(s),bg=tg?TAGCOL[tg]:color(s),ink=tg?TAGINK[tg]:(s.st==='attn'?'#000':'#fff');return `<div class="pin${c?' sel':''}" style="background:${bg};color:${ink}">${l}</div>`};
 function initMap(){map=L.map('map').setView([33.77,-116.35],10);
  const A='© OpenStreetMap contributors',E='https://server.arcgisonline.com/ArcGIS/rest/services/',T=(u,o)=>L.tileLayer(E+u+'/MapServer/tile/{z}/{y}/{x}',o),OSM='https://tile.openstreetmap.org/{z}/{x}/{y}.png';
@@ -315,8 +326,8 @@ BASES=[{n:'Streets',day:T('World_Street_Map',{maxZoom:19,className:'tl-day',attr
  {n:'Satellite',day:T('World_Imagery',{maxZoom:19,attribution:'Imagery © Esri'}),night:T('World_Imagery',{maxZoom:19,className:'tl-satn',attribution:'Imagery © Esri'})}];applyBase();
  layer=L.layerGroup().addTo(map);map.on("dragstart",()=>{if(locMode===2){locMode=1;locUI()}});map.on('click',e=>{if(!placing)return;const s=byId(placing);placing=null;if(!s)return;snap();RM={};routeLine=null;s.lat=e.latlng.lat;s.lng=e.latlng.lng;s.ver=true;s.pin=true;s.src="Pinned by you on the map";s.warn="";locSet(s,"pinned");locInfo();learnLoc(s);save();render();toast('Pin placed and marked verified')})}
 function drawMap(fit){layer.clearLayers();const list=ordered(),pts=[];
- list.forEach((s,i)=>{if(s.lat==null||(!vis(s)&&sel!==s.id))return;pts.push([s.lat,s.lng]);
-  const sz=34;L.marker([s.lat,s.lng],{icon:L.divIcon({className:'',html:pinHtml(s,view==='orig'?s.n:i+1,sel===s.id),iconSize:[sz,sz],iconAnchor:[sz/2,sz/2]}),zIndexOffset:sel===s.id?1000:s.pr==='A'?500:0}).on('click',()=>select(s.id,false)).addTo(layer)});
+ list.forEach(s=>{if(s.lat==null||(!vis(s)&&sel!==s.id))return;pts.push([s.lat,s.lng]);
+  const sz=34;L.marker([s.lat,s.lng],{icon:L.divIcon({className:'',html:pinHtml(s,seqOf(s),sel===s.id),iconSize:[sz,sz],iconAnchor:[sz/2,sz/2]}),zIndexOffset:sel===s.id?1000:s.pr==='A'?500:0}).on('click',()=>select(s.id,false)).addTo(layer)});
  const path=list.filter(s=>s.lat!=null&&open(s)).map(s=>[s.lat,s.lng]);if(startPt)path.unshift([startPt.lat,startPt.lng]);if(endPt)path.push([endPt.lat,endPt.lng]);
  if($('#showLine').checked){if(routeLine&&view==='cur')L.polyline(routeLine,{color:'#1a73e8',weight:5,opacity:.85}).addTo(layer);else if(path.length>1)L.polyline(path,{color:'#171717',weight:3,dashArray:'6 8',opacity:.7}).addTo(layer)}
  if(startPt)L.circleMarker([startPt.lat,startPt.lng],{radius:9,color:'#fff',weight:3,fillColor:'#1a73e8',fillOpacity:1}).bindTooltip('Start').addTo(layer);
@@ -342,16 +353,16 @@ const vis=s=>flt==="all"?(s.st!=="done"||$("#showDone").checked):FLT[flt](s);
 function setFlt(k){flt=(flt===k||k==="all")?"all":k;render()}
 let cOpen=false;
 function renderList(){const q=norm($('#q').value),fs=$('#fs').value,fp=$('#fp').value,fn=$('#fn').value;
- const base=ordered().map((s,i)=>[s,i+1]).filter(([s])=>FLT[flt](s)&&(!q||norm([s.name,addrOf(s),s.notes].join(' ')).includes(q))&&(!fs||(fs==='open'?open(s):s.st===fs))&&(!fp||s.pr===fp)&&(!fn||(s.city||s.zip)===fn)&&(!tagFlt||tagOf(s)===tagFlt));
- const row=([s,i])=>`<div class="item${sel===s.id?' sel':''}${s.st==='done'?' done':''} p${s.pr}${tagOf(s)?' tag-'+tagOf(s):''}" onclick="select('${s.id}')"><div class="seq">${pinHtml(s,view==='orig'?s.n:i)}</div><div class="itx"><b>${esc(s.name)}</b><small>${esc(addrOf(s))||'No address'}</small><div class="tags">${tags(s)}</div></div></div>`;
+ const base=ordered().filter(s=>FLT[flt](s)&&(!q||norm([s.name,addrOf(s),s.notes].join(' ')).includes(q))&&(!fs||(fs==='open'?open(s):s.st===fs))&&(!fp||s.pr===fp)&&(!fn||(s.city||s.zip)===fn)&&(!tagFlt||tagOf(s)===tagFlt)).map(s=>[s,seqOf(s)]);
+ const row=([s,i])=>`<div class="item${sel===s.id?' sel':''}${s.st==='done'?' done':''} p${s.pr}${tagOf(s)?' tag-'+tagOf(s):''}" onclick="select('${s.id}')"><div class="seq">${pinHtml(s,i)}</div><div class="itx"><b>${esc(s.name)}</b><small>${esc(addrOf(s))||'No address'}</small><div class="tags">${tags(s)}</div></div></div>`;
  const rowsOf=arr=>{if(!groupByColor)return arr.map(row).join("");let h="";for(const k of TAGS.concat('')){const g=arr.filter(([s])=>tagOf(s)===k);if(!g.length)continue;h+=`<div class="ghead">${k?`<i style="background:${TAGCOL[k]}"></i>${esc(tagLabel(k))}`:'No color'} (${g.length})</div>`+g.map(row).join("")}return h};
  const chip=flt!=="all"?`<div class="fchip"><span>Showing: ${FLN[flt]} (${base.length})</span><b onclick="setFlt('all')">Show all ✕</b></div>`:"";
  let h;if(flt!=="all")h=rowsOf(base);else{const main=base.filter(([s])=>s.st!=="done"),dn=base.filter(([s])=>s.st==="done");
   h=rowsOf(main)+(dn.length?`<details class="comp" ${cOpen?"open":""} ontoggle="cOpen=this.open"><summary>✔ Completed (${dn.length})</summary>${rowsOf(dn)}</details>`:"")}
  colorBar();
  $('#list').innerHTML=chip+(h||(stops().length?'<div class="empty"><p>No stops match your filters.</p></div>':'<div class="empty"><b>No stops yet</b><p>Load your route to get started.</p><div class="row"><button class="pri" onclick="loadToday()">Load today\'s stops</button><button onclick="show(\'tools\')">Add stops</button></div></div>'))}
-function cardR(){const el=$('#card'),s=byId(sel);if(!s){el.hidden=true;return}el.hidden=false;const i=ordered().indexOf(s)+1;
- el.innerHTML=`<div class="chead"><div class="ctit"><b>#${i} ${esc(s.name)}</b>${s.addr||s.lat!=null?`<button class="nav" onclick="navTo('${s.id}')" aria-label="Go — open Google Maps directions" title="Open Google Maps directions">📍 Go</button>`:''}</div><button class="x" onclick="sel=null;render()">✕</button></div>
+function cardR(){const el=$('#card'),s=byId(sel);if(!s){el.hidden=true;return}el.hidden=false;const lab=seqOf(s),hd=typeof lab==='number'?'#'+lab:lab;
+ el.innerHTML=`<div class="chead"><div class="ctit"><b>${hd} ${esc(s.name)}</b>${s.addr||s.lat!=null?`<button class="nav" onclick="navTo('${s.id}')" aria-label="Go — open Google Maps directions" title="Open Google Maps directions">📍 Go</button>`:''}</div><button class="x" onclick="sel=null;render()">✕</button></div>
  <div class="saddr">${esc(addrOf(s))||'<i>No address</i>'}</div><div class="tags">${tags(s)}</div>${osmBox(s)}${s.why?`<div class="why">Why it matters: ${esc(s.why)}</div>`:''}${s.notes?`<div>Notes: ${esc(s.notes)}</div>`:''}
  <div class="row"><button class="ok" onclick="act('${s.id}','done')">✔ Done</button><button onclick="act('${s.id}','skip')">Skip</button><button class="warn" onclick="act('${s.id}','attn')">Needs attention</button></div>
  <div class="row"><button onclick="mv('${s.id}',-1)">▲ Earlier</button><button onclick="mv('${s.id}',1)">▼ Later</button><button onclick="mkNext('${s.id}')">Make next</button></div>
