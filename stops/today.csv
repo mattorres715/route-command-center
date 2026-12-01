@@ -1,107 +1,39 @@
 name,address,city,zip,notes,cutoff,lat,lng
-Postalannex+ #6001,78206 Varner Rd,Palm Desert,92211,Ste D; business. Census is 142 m from the county type-6 point; the county point was used.,,33.762643,-116.299347
-Josh Rosebrook,73605 Dinah Shore Dr,Palm Desert,92211,"Building 1100; pin is the county unit 1100 point, not the median of the 20 unit points (131 m spread). Census is 351 m from the building cluster.",,33.797112,-116.379914
-Alo Yoga,73595 El Paseo,Palm Desert,92260,"Ste 1224; Census-only pin (county has no 73595 El Paseo; neighbors are 73555 and 73640). 17 m from the 11/13 store pin at 33.719579,-116.380490. please double-check.",,33.719729,-116.380504
-Julio Ramos,72490 El Centro Way,Thousand Palms,92276,Apt A203; pin is the property/building. Census is 243 m from the county point; the county point was used.,,33.824625,-116.399486
-Sams 6609,34220 Monterey Ave,Palm Desert,92211,"business. Census is 340 m from the county point; OSM (Sam's Club) is 15 m from the county point, so the county point was used.",,33.800176,-116.384485
-Roy Nakano,17 Creekside Dr,Rancho Mirage,92270,"label said ""17 Creekside Dr 17""; county has 17 Creekside Dr and no unit 17, so the trailing 17 was treated as a repeated house number.",,33.769494,-116.429835
-Peter Webb,45800 Rancho Palmeras Dr,Indian Wells,92210,county lists it as 45800 Rancho Palmeras (no Drive).,,33.715273,-116.347290
-Cody Cowan,74429 Buttonwood Dr,Palm Desert,92260,,,33.733837,-116.366266
-Lee & Byeoun DDS Inc,35900 Bob Hope Dr,Rancho Mirage,92270,"Suite 110; business. first of two packages at this address. pin is the county unit 110 point (same as 11/17, 11/19, and 11/23), not the median of the 19 unit points.",,33.789740,-116.405359
-Lori Evensen,45567 Appian Way,Indian Wells,92210,,,33.717229,-116.312905
-Judiith Bowie,110 Loch Lomond Rd,Rancho Mirage,92270,"Census is 633 m from the county point (near a community entrance). county has 102-120 even numbers in a tight sequence, and 110 sits between 108 and 112, so the county point was used.",,33.803664,-116.430700
-Paul Smith LLC,16 Ledgestone Ln,Rancho Mirage,92270,"same pin as the 11/25 Adelaide Jessup stop at this address. Census and OSM are 261-266 m east; county has 1-17 in a clear sequence, so the county point was used.",,33.785389,-116.431284
-Christine Ling,8 Normandy Way,Rancho Mirage,92270,,,33.788758,-116.412748
-Deborah L Jessup,21 Scarborough Way,Rancho Mirage,92270,,,33.790090,-116.412267
-Mrs Kathleen M Kenny,42215 Washington St,Palm Desert,92211,"Unit 187; Google Maps-only pin (exact match for 42215 Washington St); county has 42185 and 42275 but no 42215, so please double-check.",,33.7423184,-116.3054262
-Julian Cabardo,67985 Rio Pecos Dr,Cathedral City,92234,"Google Maps-only pin (exact match for 67985 Rio Pecos Dr); county has 67973 and 67991 but no 67985, so please double-check.",,33.8548835,-116.4761207
-Marc Callo,40262 Barington Dr,Palm Desert,92211,Barington is the official spelling (not Barrington).,,33.756359,-116.310346
-Paul Smith LLC,93 Esplanade St,Rancho Mirage,92270,"county lists it as 93 Esplanade (no St). Census is 215 m from the county point; county has 93-105 in a clear sequence, so the county point was used.",,33.757159,-116.410763
-Erin Corette,18 Lafayette Dr,Rancho Mirage,92270,,,33.760616,-116.412706
-Indigo European Motorcars LLC,71387 Hwy 111,Rancho Mirage,92270,"business. first of two Indigo packages. label said ""Highway 000111""; 71387 Hwy 111 was used. same address as Aston Martin. same pin as 11/13-11/27.",,33.745894,-116.418323
-Regional Avionics Repair LLC,72230 Woburn Ct,Thousand Palms,92276,"business. first of three packages at this address. Google Maps-only pin (exact match for 72230 Woburn Ct); county has no 72230 (numbers only run through 72215, 68 m away), so please double-check.",,33.8263000,-116.4020884
-Belinda Jacobs,77749 Cove Pointe Cir,Indian Wells,92210,Cove Pointe is the official spelling.,,33.708851,-116.304452
-Aston Martin Rancho Mirage,71387 Hwy 111,Rancho Mirage,92270,business. first of three Aston Martin packages. same address as Indigo European Motorcars. same pin as 11/13-11/27.,,33.745894,-116.418323
-Margaret Hare,47300 W Eldorado Dr,Indian Wells,92210,,,33.704678,-116.338618
-Mark Derrigo,40881 W Sandpiper Ct,Palm Desert,92260,"label said ""40881 Sandpiper Ct W""; county lists it as 40881 W Sandpiper Ct.",,33.751424,-116.380057
-Bryan Salazar,72600 Fred Waring Dr,Palm Desert,92260,"Apt 4302; Google Maps-only pin (exact match for 72600 Fred Waring Dr, property/building — Apt 4302 was not located); county has two type-5 points 100 m and 159 m from this pin, so please double-check.",,33.7306242,-116.3973628
-Charles Grinstein,70220 Camino Del Cerro,Rancho Mirage,92270,county lists it as 70220 Camino Del Cerro (no suffix).,,33.756416,-116.440395
-Woolsey Jennifer,1021 Vale Crest,Palm Desert,92260,"""1021 Vale Crest"" is a real address (a street named Vale Crest, with no suffix).",,33.689041,-116.397825
-Cecile Rosner,75219 Pepperwood Dr,Indian Wells,92210,"Census is 160 m from the county point; county has 75211, 75219, and 75227 in a tight odd-side sequence, so the county point was used.",,33.713686,-116.351483
-Carmen Ando,246 Paseo Gregario,Palm Desert,92211,Paseo Gregario is the official spelling (not Gregorio). county lists it with no suffix.,,33.776204,-116.342085
-Kimberly Devine,19 Florence Ln,Palm Desert,92211,,,33.750134,-116.340943
-Pam McIlroy,160 Wanish Pl,Palm Desert,92260,"same pin as 11/13, 11/23, and 11/27.",,33.676506,-116.416053
-Paul Smith LLC,13 Dartmouth Dr,Rancho Mirage,92270,,,33.766501,-116.417650
-Barbara Fasola,1102 Lake Vista Dr,Palm Desert,92260,"label said ""1102 Lake Vista""; county lists it as 1102 Lake Vista Dr.",,33.692458,-116.396820
-Alison Shoemaker,75209 Kavenish Way,Indian Wells,92210,"Kavenish Way is the official street type (not Kavenish Dr). Census is 123 m from the county point; county has 75205, 75209, and 75213 in a clear sequence, so the county point was used.",,33.711181,-116.351900
-Anthony King,71441 Hwy 111,Rancho Mirage,92270,"label said ""71441 California 111""; 71441 Hwy 111 was used. pin is the median of the three county type-6 unit points (units 1-3, 49 m spread); no unit was on the label. Census is 53 m from that median.",,33.745104,-116.417204
-Shannon Peters,47136 El Menara Cir,Palm Desert,92260,,,33.708719,-116.377642
-Troy Baik,72408 Barbara Dr,Rancho Mirage,92270,,,33.733183,-116.401516
-Lamar Chase,44489 Town Center Way,Palm Desert,92260,Suite D365; pin is the property/building. same county type-6 point as 11/13-11/25 at this address. Census is 162 m; OSM (Bagel Bistro) is 24 m from the county point.,,33.724573,-116.399419
-Alison Diamond,75612 Via Pisa,Indian Wells,92210,"Google Maps-only pin (exact match for 75612 Via Pisa); county has 75578 and 75620 but no 75612, so please double-check.",,33.7376643,-116.3435405
-Kim Kouwabunpat,18 Amethyst Ln,Rancho Mirage,92270,,,33.748994,-116.393075
-Indigo European Motorcars LLC,71387 Hwy 111,Rancho Mirage,92270,"business. duplicate/second Indigo package at the same address. label said ""Highway 000111""; 71387 Hwy 111 was used. same address as Aston Martin. same pin as 11/13-11/27.",,33.745894,-116.418323
-Meghan Silten,36037 Firethorn Dr,Palm Desert,92211,,,33.787538,-116.293991
-Aston Martin Rancho Mirage,71387 Hwy 111,Rancho Mirage,92270,business. second of three Aston Martin packages. same address as Indigo European Motorcars. same pin as 11/13-11/27.,,33.745894,-116.418323
-Sophie Helliwell,70381 Placerville Rd,Rancho Mirage,92270,"Google Maps pin (exact match for 70381 Placerville Rd) agrees with the county point within 9 m. Census was 261 m off (near 70395). The county/Google point sits next to 70517 rather than between 70345 and 70395, so please double-check.",,33.7531076,-116.4346453
-Susan Strauss,75620 Carnelian Ln,Indian Wells,92210,"Google Maps-only pin (exact match for 75620 Carnelian Ln); county has 75580 and 75660 but no 75620, so please double-check.",,33.7092112,-116.3446827
-Aston Martin Rancho Mirage,71387 Hwy 111,Rancho Mirage,92270,business. third of three Aston Martin packages. same address as Indigo European Motorcars. same pin as 11/13-11/27.,,33.745894,-116.418323
-Penny Terhar,21 Sierra Vista Dr,Rancho Mirage,92270,"Google Maps-only pin (exact match for 21 Sierra Vista Dr); county has 2, 3, 5, 6, 24, 25, and 26 but no 21, so please double-check.",,33.7639692,-116.4639546
-Lori Battipede,32 Claret,Rancho Mirage,92270,"""32 Claret"" is a real address (a street named Claret, with no suffix).",,33.808679,-116.417609
-BGs El Paseo,73520 El Paseo,Palm Desert,92260,Suite 1d; business. pin is the property/building.,,33.720018,-116.382540
-Setess,36101 Bob Hope Dr,Rancho Mirage,92270,"E5103; pin is one county type-6 building point on the 36101 campus (7 points spread 125 m; this one is 53 m from Census). the suite may be a different building, so please double-check.",,33.786721,-116.406422
-Leon Feldman MD,39000 Bob Hope Dr,Rancho Mirage,92270,"Desert Cardiology Center, Hal B. Wallis Bldg; Google Maps-only pin (exact match for 39000 Bob Hope Dr, the Eisenhower campus address pin — low confidence). Google lists Desert Cardiology Center in the Hal B. Wallis Bldg. county has 10 type-6 points spread 422 m; this pin is about 12 m from the easternmost county point. please double-check.",,33.7639355,-116.4004753
-Insanity,73400 El Paseo,Palm Desert,92260,"business. Google Maps-only pin (exact match for 73400 El Paseo); county has 73399, 73405, and 73470 but no 73400, so please double-check.",,33.7199696,-116.3834923
-Regional Avionics Repair LLC,72230 Woburn Ct,Thousand Palms,92276,"business. second of three packages at this address. label said ""Woburn Court""; Woburn Ct was used. Google Maps-only pin (exact match for 72230 Woburn Ct); county has no 72230 (numbers only run through 72215, 68 m away), so please double-check.",,33.8263000,-116.4020884
-Regional Avionics Repair LLC,72230 Woburn Ct,Thousand Palms,92276,"business. third of three packages at this address. Google Maps-only pin (exact match for 72230 Woburn Ct); county has no 72230 (numbers only run through 72215, 68 m away), so please double-check.",,33.8263000,-116.4020884
-Lee & Byeoun DDS Inc,35900 Bob Hope Dr,Rancho Mirage,92270,"Suite 110; business. duplicate/second package at the same address. pin is the county unit 110 point (same as 11/17, 11/19, and 11/23), not the median of the 19 unit points.",,33.789740,-116.405359
-Boguey's Boardwalk Conc,42215 Washington St,Palm Desert,92211,"Suite A428; Google Maps-only pin (exact match for 42215 Washington St); county has 42185 and 42275 but no 42215, so please double-check.",,33.7423184,-116.3054262
-The Mens Wearhouse,72290 Hwy 111,Palm Desert,92260,"business. first of three packages at this address. label said ""State Highway 111""; 72290 Hwy 111 was used.",,33.728976,-116.402510
-The Mens Wearhouse,72290 Hwy 111,Palm Desert,92260,"business. second of three packages at this address. label said ""State Highway 111""; 72290 Hwy 111 was used.",,33.728976,-116.402510
-Davood Vafai,36101 Bob Hope Dr,Rancho Mirage,92270,"Suite E5; pin is one county type-6 building point on the 36101 campus (7 points spread 125 m; this one is 53 m from Census). the suite may be a different building, so please double-check.",,33.786721,-116.406422
-The Mens Wearhouse,72290 Hwy 111,Palm Desert,92260,"business. third of three packages at this address. label said ""State Highway 111""; 72290 Hwy 111 was used.",,33.728976,-116.402510
-Acrisure Arena Cimco,75702 Varner Rd,Palm Desert,92211,"business. Census is 1046 m from the county point; OSM (Acrisure Arena) is 19 m from the county point, so the county point was used.",,33.779626,-116.340568
-General Investment Group LLC,22 Wimbledon Dr,Rancho Mirage,92270,"Census is 444 m from the county point. county has 15-30 in a tight sequence, and 22 sits between 21 and 23, so the county point was used.",,33.797960,-116.425649
-The Ritz Carlton,68900 Frank Sinatra Dr,Rancho Mirage,92270,"business. label said ""68900 Frank Sinatra""; county lists it as 68900 Frank Sinatra (no Dr), and OSM (The Ritz-Carlton, Rancho Mirage) is 15 m from the county point. Frank Sinatra Dr was used.",,33.767609,-116.456775
-RH Interior Design,73470 El Paseo,Palm Desert,92260,business. pin is the property/building.,,33.720053,-116.383268
-Jen Adair Interiors Etsy,75161 Sego Ln,Palm Desert,92211,STE E5; pin is the property/building.,,33.740893,-116.352788
-Ms Jan Atlas,42215 Washington St,Palm Desert,92211,"Ste A, PMB #191; Google Maps-only pin (exact match for 42215 Washington St); county has 42185 and 42275 but no 42215, so please double-check.",,33.7423184,-116.3054262
-Marla Lindell,35504 Vista Del Luna,Rancho Mirage,92270,"""35504 Vista Del Luna"" is a real address (a street named Vista Del Luna, with no suffix).",,33.793456,-116.444986
-Susan Bernstein,7 Deerfield Ct,Rancho Mirage,92270,,,33.759344,-116.426846
-LegalDocsByMe,71905 Hwy 111,Rancho Mirage,92270,"Suite G; business. label said ""71905 Highway 111""; 71905 Hwy 111 was used.",,33.738049,-116.410335
-Emilio Delatorre,30805 Sierra Del Sol,Thousand Palms,92276,"""30805 Sierra Del Sol"" is a real address (a street named Sierra Del Sol, with no suffix).",,33.825060,-116.388509
-Mrs Phyllis J Washing...,47015 W Eldorado Dr,Indian Wells,92210,scanner name was truncated; left as written.,,33.708759,-116.346442
-Claude Lajeunesse,45115 Tahoe Cir,Indian Wells,92210,"county has Tahoe Cir in Indian Wells 92210, but house numbers are 44075–44290 and 74970–74998; there is no 45115 (and no 45115 anywhere in Indian Wells). Census interpolated a point on the street; OSM was street-level only, and Google Maps said the location shown is not precise, so the pin was left blank.; Pin from Matthew",,33.7264570,-116.3566806
-LJ Ohlmeyer,49694 N Hidden Valley Trl,Indian Wells,92210,"label said ""49694 Hidden Valley Trail""; county lists it as 49694 N Hidden Valley Trl. Census is 115 m from the county point; the county point was used.",,33.691315,-116.361365
-Mark Zablan,45355 Miami Cir,Indian Wells,92210,"label said ""45355 Miami Circle""; 45355 Miami Cir was used.",,33.719025,-116.337663
-Marti Dybedal,41505 Carlotta Dr,Palm Desert,92211,#126; pin is the property/building (county type-6 has no unit 126). Census is 225 m from the county point; the county point was used.,,33.745909,-116.345955
-Chris Petersen,35851 McCarthy St,Palm Desert,92211,,,33.783945,-116.370280
+Sue Timken,46196 Onyx Ct,Indian Wells,92210,,,33.714350,-116.332274
+Adam Seston,771 Dove Run Cir,Palm Desert,92211,,,33.747382,-116.332027
+Cindy Acuna Meta Platforms Te,214 Paseo Gusto,Palm Desert,92211,business.,,33.775837,-116.343897
+Young Chung,73660 O Keeffe Way,Palm Desert,92211,label said O'Keeffe Way; official county name is O Keeffe Way (no apostrophe). county type-1 point. Census is 19 m; OSM is 2 m.,,33.788964,-116.378153
+Amninder Singh,36543 Hummingbird Hills Ln,Palm Desert,92211,Census and OSM did not return a point; the county type-1 point was used.,,33.782067,-116.379293
 Francis & Wane Inc,75100 Merle Dr,Palm Desert,92211,Ste 1; business. pin is the midpoint of two county type-3 points 38 m apart (Ste 1 was not labeled). Census is 71 m from that midpoint.,,33.740427,-116.354733
-Olive Sand Boutique,35957 Wallace St,Palm Desert,92211,"business. label said ""35957 Wallace Street""; 35957 Wallace St was used.",,33.785690,-116.366537
-Colt N Kane Inc,685 Box Canyon Trl,Palm Desert,92211,"business. label said ""685 Box Canyon Trail""; 685 Box Canyon Trl was used.",,33.757572,-116.327107
-Patti Bentley Rayban Ecomm,263 Wild Horse Dr,Palm Desert,92211,"label said ""263 Wild Horse Drive""; 263 Wild Horse Dr was used. pin is the midpoint of two county type-3 points 8 m apart.",,33.754052,-116.347834
-Ozel Fine J,73375 El Paseo,Palm Desert,92260,Suite M; business. pin is the property/building.,,33.719501,-116.385955
-Nigel Costeloe,47136 El Menara Cir,Palm Desert,92260,"same address as Shannon Peters (already on today's list). label said ""47136 El Menara Circle""; 47136 El Menara Cir was used.",,33.708719,-116.377642
-Beth Robitaille,47426 Rabat Dr,Palm Desert,92260,,,33.704171,-116.376861
-Coach Mary,74550 Fairway Dr,Palm Desert,92260,first of three packages at this address.,,33.714969,-116.364195
-Coach Acosta,74550 Fairway Dr,Palm Desert,92260,second of three packages at this address.,,33.714969,-116.364195
-Coach Bobby,74550 Fairway Dr,Palm Desert,92260,third of three packages at this address.,,33.714969,-116.364195
-Leslie Ray,287 Cordoba Way,Palm Desert,92260,,,33.747913,-116.383505
-Reagan Richter,74570 Moss Rose Dr,Palm Desert,92260,,,33.732718,-116.363017
-Linda Winslow,74710 Hwy 111,Palm Desert,92260,"label said ""74710 Highway 111""; 74710 Hwy 111 was used.",,33.721836,-116.361506
-Distinctive Designs21 Inc,44489 Town Center Way,Palm Desert,92260,"Suite D125; business. pin is the property/building (same county type-6 point as Lamar Chase, Suite D365, already on today's list). Census is 162 m; OSM (Bagel Bistro) is 24 m from the county point.",,33.724573,-116.399419
-Mister Marcus,73540 El Paseo,Palm Desert,92260,"Ste B6; Google-only pin, low confidence: Google shows Tommy Bahama Home at 73540.",,33.7199888,-116.3819013
+Jen Adair Interiors Etsy,75161 Sego Ln,Palm Desert,92211,STE E5; pin is the property/building.,,33.740893,-116.352788
+Deborah Kaufeldt,42505 Wisconsin Ave,Palm Desert,92211,,,33.740514,-116.321165
+Clark Development Corporati,41865 Boardwalk,Palm Desert,92211,Ste 207; business. pin is the property/building (Ste 207 was not labeled). Census is 121 m from the county type-6 point.,,33.746626,-116.355346
+April Tan,107 Paseo Vista Cir,Palm Desert,92260,,,33.731725,-116.397680
+Edmunds Jaguar & Rol,41951 Corporate Way,Palm Desert,92260,Ste E; business. pin is the property/building.,,33.743736,-116.362832
+Erin Montgomery,112 Netas Dr,Palm Desert,92260,,,33.679941,-116.413908
+Coach Patricia,74550 Fairway Dr,Palm Desert,92260,same pin as Coach Mary / Coach Acosta / Coach Bobby at this address on 11/30.,,33.714969,-116.364195
+Lamar Chase,44489 Town Center Way,Palm Desert,92260,Suite D365; pin is the property/building. same county type-6 point as 11/13-11/25 at this address. Census is 162 m; OSM (Bagel Bistro) is 24 m from the county point.,,33.724573,-116.399419
+Bryan Salazar,72600 Fred Waring Dr,Palm Desert,92260,"Apt 4302; Google Maps-only pin (exact match for 72600 Fred Waring Dr, property/building — Apt 4302 was not located); county has two type-5 points 100 m and 159 m from this pin, so please double-check.",,33.7306242,-116.3973628
 David Park,44421 Town Center Way,Palm Desert,92260,"Ste A; pin is the county type-6 building point. Census and OSM are about 375 m from the county point, so please double-check.",,33.727592,-116.398675
-Colleen Bonner,39185 Manzanita Dr,Palm Desert,92260,,,33.763892,-116.377970
-Giovanni Spataro,72771 Sierra Vista,Palm Desert,92260,"label said ""72771 Sierra Vista Drive""; county lists it with no suffix. same pin as 11/16.",,33.726377,-116.394867
-Robert Halifax,75 Willow Ridge,Palm Desert,92260,"first of two packages at this address. Google-only pin, Westin Desert Willow Villas; Google ZIP 92211.",,33.7637550,-116.3715642
-Robert Halifax,75 Willow Ridge,Palm Desert,92260,"duplicate/second package at the same address. Google-only pin, Westin Desert Willow Villas; Google ZIP 92211.",,33.7637550,-116.3715642
-Eric Serras,74442 Parosella St,Palm Desert,92260,"label said ""74442 Parosella Street""; 74442 Parosella St was used. same pin as 11/23.",,33.716295,-116.366791
+Distinctive Designs21 Inc,44489 Town Center Way,Palm Desert,92260,"Suite D125; business. pin is the property/building (same county type-6 point as Lamar Chase, Suite D365, already on today's list). Census is 162 m; OSM (Bagel Bistro) is 24 m from the county point.",,33.724573,-116.399419
+Jessica Mayerson,72995 Deergrass Dr,Palm Desert,92260,label said Deer Grass Drive; official county name is Deergrass Dr (one word). county type-1 point. Census is 25 m.,,33.703711,-116.391283
+Melissa Cohen,74232 Velardo Dr,Palm Desert,92260,,,33.730589,-116.369381
+Lourdes Vazquez,72420 Cactus Dr,Palm Desert,92260,,,33.731003,-116.401392
+Randall Mitchell,74617 Lavender Way,Palm Desert,92260,,,33.734523,-116.362242
 Tom Hayes,72608 El Paseo,Palm Desert,92260,Ste A1; pin is the property/building.,,33.721586,-116.398622
-Minnelli Andrew,5 Pinewood Cir,Rancho Mirage,92270,"label said ""5 Pinewood Circle""; 5 Pinewood Cir was used. same pin as 11/25 (Andrew Minnelli). Census is 138 m from the county point; the county point was used.",,33.787596,-116.415870
-Caroline Rosen,1 Via Las Flores,Rancho Mirage,92270,"""1 Via Las Flores"" is a real address (a street named Via Las Flores, with no suffix).",,33.809630,-116.439427
-Laurence Deitch,70360 Chappel Dr,Rancho Mirage,92270,"label said ""70360 Chappel Road""; county lists it as 70360 Chappel Dr (Chappel is the official spelling, not Chappell). Census is 17 m from the county point.",,33.776722,-116.434347
-Peter Nguy,39950 Bird Ln,Rancho Mirage,92270,"Apt 7; label said ""39950 Bird Lane""; 39950 Bird Ln was used. pin is the property/building (county type-5 has no unit 7).",,33.757974,-116.438836
-Victoria Bridges,69706 Camino Pacifico,Rancho Mirage,92270,"""69706 Camino Pacifico"" is a real address (a street named Camino Pacifico, with no suffix). Census is 493 m from the county type-1 point; the county point was used, but please double-check.",,33.791314,-116.445263
-Kelly Molyneaux,108 Cabernet,Rancho Mirage,92270,"""108 Cabernet"" is a real address (a street named Cabernet, with no suffix).",,33.803105,-116.412435
-Tara Dev,70240 Frank Sinatra Dr,Rancho Mirage,92270,c/o Tamarisk Country Club; pin is the western of two county type-6 points 1.3 km apart at this address (the eastern point was discarded). Census is 84 m from the western point.,,33.773057,-116.437616
+Apple El Paseo Village,73445 El Paseo,Palm Desert,92260,"business. first of three packages at this address. county has no 73445 El Paseo (nearest are 73405 and 73470); pin is the Apple Store at El Paseo Village (OSM), 56 m from the Census estimate. property/building point. reused from 11/13 and 11/16.",,33.719582,-116.383321
+Apple El Paseo Village,73445 El Paseo,Palm Desert,92260,"business. second of three packages at this address. county has no 73445 El Paseo (nearest are 73405 and 73470); pin is the Apple Store at El Paseo Village (OSM), 56 m from the Census estimate. property/building point. reused from 11/13 and 11/16.",,33.719582,-116.383321
+Apple El Paseo Village,73445 El Paseo,Palm Desert,92260,"business. third of three packages at this address. county has no 73445 El Paseo (nearest are 73405 and 73470); pin is the Apple Store at El Paseo Village (OSM), 56 m from the Census estimate. property/building point. reused from 11/13 and 11/16.",,33.719582,-116.383321
+James Greene,6 Cromwell Ct,Rancho Mirage,92270,Census is 139 m from the county type-3 point; the county point was used.,,33.771065,-116.427537
+Indigo European Motorcars LLC,71387 Hwy 111,Rancho Mirage,92270,"business. label said ""Highway 000111""; 71387 Hwy 111 was used. same pin as 11/13-11/30.",,33.745894,-116.418323
+Adriana Lee,42 Calle Del Norte,Rancho Mirage,92270,Census is 136 m from the county type-1 point; the county point was used.,,33.814300,-116.432838
+Sheryl Algee,149 E Kavenish Dr,Rancho Mirage,92270,"label said Kavenish Dr; official county name is E Kavenish Dr (Kavenish is a real street in Rancho Mirage, not Cavendish). county type-3 point. Census is 657 m from the county point, so please double-check.",,33.769108,-116.400725
+Amy Smookler,217 Viale Veneto,Rancho Mirage,92270,label said Via Veneto; official county name is Viale Veneto. county type-3 point (exact house-number match). Census and OSM had no match under Via Veneto.,,33.758148,-116.433426
+Mark Gorman,69850 Hwy 111,Rancho Mirage,92270,"unit 58; pin is the property/building (unit 58 was not labeled on the county type-3 point). label said California 111 #58; 69850 Hwy 111 was used. Census is 328 m from the county point, so please double-check.",,33.768919,-116.443754
+Kim Kouwabunpat,18 Amethyst Ln,Rancho Mirage,92270,,,33.748994,-116.393075
+Desert Ear Nose and Thro,71687 Hwy 111,Rancho Mirage,92270,Ste 101; business. pin is the midpoint of two county type-6 points 26 m apart (Ste 101 was not labeled). Census is 100 m from that midpoint.,,33.742388,-116.414812
+Sheila Hartshorne,186 Via Milano,Rancho Mirage,92270,,,33.821857,-116.436775
+Danny Morin,31185 Desert Moon Dr,Thousand Palms,92276,,,33.822448,-116.380061
+Hounihan Clay,32600 Flagstaff Ave,Thousand Palms,92276,,,33.811893,-116.385575
+Regional Avionics Repair LLC,72230 Woburn Ct,Thousand Palms,92276,"business. Google Maps-only pin (exact match for 72230 Woburn Ct); county has no 72230 (numbers only run through 72215, 68 m away), so please double-check. Census is 52 m from this pin. reused from 11/30.",,33.8263000,-116.4020884
+CEMA SF,61332 Scenic Dr,Mountain Center,92561,"business. county type-1 point in Mountain Center (92561), well south of the usual Coachella Valley route (about 9 miles south of Palm Desert, off the Hwy 74 / Santa Rosa area). Census is 119 m from the county point.",,33.602803,-116.438424
