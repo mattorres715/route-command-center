@@ -1,30 +1,53 @@
 name,address,city,zip,notes,cutoff,lat,lng
-Jessica,74365 Andrews Dr,Palm Desert,92211,,,33.784678,-116.367200
-Veronica Mendoza,49859 Meridian Way,Palm Desert,92211,,,33.784215,-116.373804
-Oralia Soto,68280 Risueno Rd,Cathedral City,92234,,,33.833308,-116.470563
-Myriam Molina,30265 Sawgrass Rd,Cathedral City,92234,Census is 131 m from the county type-1 point; the county point was used.,,33.828232,-116.452769
-Dulce Leyva,31200 Avenida Del Padre,Cathedral City,92234,,,33.821809,-116.460624
-Brandon Vara,68100 Santelmo Rd,Cathedral City,92234,,,33.839495,-116.474116
-Ynes Araujo,68090 Estio Rd,Cathedral City,92234,,,33.841894,-116.472575
-Abigail McCleod,30271 Alexander Dr,Cathedral City,92234,,,33.828528,-116.455786
-QA Bio Inc,458 Little Deer,Cathedral City,92234,"business. label had no street type; official county name is 458 Little Deer (no suffix; a type-4 point, and the only Little Deer street in Cathedral City with this house number).",,33.797288,-116.460469
-James Lipman,67880 Foothill Rd,Cathedral City,92234,,,33.761078,-116.479190
-Randy Romero,67225 Tamara Rd,Cathedral City,92234,,,33.846251,-116.489857
-Paul Smith LLC,68455 Madrid Rd,Cathedral City,92234,business.,,33.847824,-116.468372
-Dsrt Surf Coachella,105 Wave Dr,Palm Desert,92260,business. Census and OSM did not return a point; the county type-1 point was used.,,33.765112,-116.367285
-Christopher Page,6363 Via Stasera,Palm Desert,92260,first of two packages at this address.,,33.758855,-116.385098
-Stephanie Page,6363 Via Stasera,Palm Desert,92260,second of two packages at this address.,,33.758855,-116.385098
-Michael Iyinsky,237 Loch Lomond Rd,Rancho Mirage,92270,"first of two packages at this address. Census is 632 m from the county type-1 point, so please double-check. the county point was used.",,33.808562,-116.428675
-Mark Milbourne,21 Vista Mirage Way,Rancho Mirage,92270,"Census is 333 m from the county type-1 point, so please double-check. the county point was used.",,33.787726,-116.441126
-Khanh Tran,899 Island Dr,Rancho Mirage,92270,"Apt 309; pin is the county unit 309 point at this condo (50 unit points spread 65 m; Census is 609 m from the building cluster), so please double-check.",,33.766840,-116.413248
-Lee & Byeoun DDS Inc,35900 Bob Hope Dr,Rancho Mirage,92270,"Suite 110; business. pin is the county unit 110 point (same as 11/17, 11/19, 11/23, and 11/30), not the median of the 19 unit points. Census is 224 m from the suite point. this is 35900 Bob Hope Dr, a different address from the Eisenhower campus at 39000 Bob Hope Dr.",,33.789740,-116.405359
-Allison Horgan,17 Pinot Noir,Rancho Mirage,92270,"label had no street type; official county name is 17 Pinot Noir (no suffix; a type-1 point, and the only Pinot Noir street in Rancho Mirage with this house number).",,33.804156,-116.411478
-Toni Wells Roth,899 Island Dr,Rancho Mirage,92270,"unit 404; pin is the county unit 404 point at this condo (50 unit points spread 65 m; Census is 609 m from the building cluster), so please double-check.",,33.766917,-116.412883
-Krystienne Delarosa,127 Clearwater Way,Rancho Mirage,92270,,,33.800599,-116.400790
-Mehrdad Abbasi,21 Lyon Rd,Rancho Mirage,92270,Census is 127 m from the county type-1 point; the county point was used.,,33.790222,-116.388954
-Brittany Lewis,237 Loch Lomond Rd,Rancho Mirage,92270,"second of two packages at this address. Census is 632 m from the county type-1 point, so please double-check. the county point was used.",,33.808562,-116.428675
-Paul Smith LLC,70641 Tamarisk Ln,Rancho Mirage,92270,business.,,33.779405,-116.429660
-Tessa Denison,39033 Morningside Dr,Rancho Mirage,92270,"pin is the county type-6 building point. Census is 589 m from the county point, so please double-check. reused from 12/02.",,33.763356,-116.432057
-Parvaneh Poirier,70910 Andrews Cir,Rancho Mirage,92270,,,33.780546,-116.424764
-Jack Swenson,38590 Peterson Rd,Rancho Mirage,92270,Google Maps exact address pin (county had no 38590). Census is 66 m from this pin. same pin as Kathryn Swenson at this address on 11/20.,,33.7674916,-116.4381885
-Blanca Barajas,30495 Desert Palm Dr,Thousand Palms,92276,,,33.827433,-116.381065
+Kecia Davison,75116 Hancock Place,Indian Wells,92210,pin from Google Maps only (exact house-number match); county has Hancock Pl 75052-75069 but no 75116; OSM no match; Census interpolated point ~18 m away,,33.7198815,-116.3542777
+Paula Crown,47111 Vintage Drive East,Indian Wells,92210,"Unit 302; county 47111 E VINTAGE DR unit 302 (two unit-302 points, midpoint)",,33.709829,-116.350269
+Lillian Yun Interiors,75001 Vintage Drive West,Indian Wells,92210,county 75001 W VINTAGE DR IW 92210 (typ6 facility point); Census 1709 m away,,33.710110,-116.355307
+Virginia Flaum,42479 Via Prato,Indian Wells,92210,county 42479 VIA PRATO IW 92210,,33.740144,-116.337274
+Leeann Ohanesian Kinakin,211 Wild Horse Drive,Palm Desert,92211,county 211 WILD HORSE DR PD 92211,,33.755534,-116.347397
+Aly Bir,41155 Carlotta Dr,Palm Desert,92211,county 41155 CARLOTTA DR PD 92211,,33.750205,-116.344045
+Julie Elizabeth Zelden,180 Wild Horse Drive,Palm Desert,92211,county 180 WILD HORSE DR PD 92211; Census 156 m away,,33.756222,-116.345783
+Alexander Mendez,657 Calle Vibrante,Palm Desert,92211,county 657 CALLE VIBRANTE PD 92211,,33.772988,-116.342967
+Joanna Pate,931 Deer Haven Circle,Palm Desert,92211,county 931 DEER HAVEN CIR PD 92211,,33.753912,-116.322369
+Jennifer Lien,77622 Country Club Dr,Palm Desert,92211,#P; county 77622 COUNTRY CLUB DR PD 92211 (typ6 facility point),,33.758825,-116.310133
+Jennifer Lien,77622 Country Club Dr,Palm Desert,92211,#P; same as row 10,,33.758825,-116.310133
+Jennifer Lien,77622 Country Club Dr,Palm Desert,92211,#P; same as row 10,,33.758825,-116.310133
+Cindy Feldman,364 Muirfield Drive,Palm Desert,92211,county 364 MUIRFIELD DR PD 92211,,33.770983,-116.351428
+Mackenzee Hays,75200 Valencia Way,Palm Desert,92211,county 75200 VALENCIA WAY PD 92211,,33.748526,-116.351801
+Gord Paterson,76375 Country Club Dr,Palm Desert,92211,ATTN: Admin Office; county 76375 COUNTRY CLUB DR PD 92211 (typ6 facility point),,33.752418,-116.331949
+Gord Paterson,76375 Country Club Dr,Palm Desert,92211,ATTN: Admin Office; same as row 15,,33.752418,-116.331949
+Len Saichaie,73859 Cezanne Drive,Palm Desert,92211,county 73859 CEZANNE DR PD 92211,,33.789670,-116.373319
+Shelagh Weatherill,75 Laredo Ln,Palm Desert,92211,county 75 LAREDO LN PD 92211,,33.753270,-116.355152
+Albert Luz,155 Bellini Way,Palm Desert,92211,county 155 BELLINI WAY PD 92211,,33.758689,-116.320844
+Cesar Ramirez,74699 Technology Dr,Palm Desert,92211,"APT 3204; apartment complex property pin, pin provided by Matthew (reused from 11/18); county has no 74699 Technology point; Census 464 m away",,33.785918,-116.359823
+Leny Abadilla,73925 Highway 111,Palm Desert,92260,Suite A; county 73925 HIGHWAY 111 PD 92260 (typ6 facility point; Suite A not separately addressed),,33.720847,-116.375145
+Natalie Perezchica,101 Retreat Circle,Palm Desert,92260,county 101 RETREAT CIR PD 92260,,33.770580,-116.370569
+Suzanne Weeks,48286 Monterra Circle East,Palm Desert,92260,county has 48286 S MONTERRA CIR (label says Monterra Circle East); only 48286 Monterra point; Census matches within 22 m,,33.697335,-116.386777
+The Mens Wearhouse,72290 Highway 111,Palm Desert,92260,county 72290 HIGHWAY 111 (typ6); label said State Highway 111,,33.728976,-116.402510
+Beverle Gardner,514 Mesquite Hills,Palm Desert,92260,county 514 MESQUITE HILLS PD 92260 (only exact match),,33.682413,-116.401430
+Beverle Gardner,514 Mesquite Hills,Palm Desert,92260,same as row 25,,33.682413,-116.401430
+The Mens Wearhouse,72290 Highway 111,Palm Desert,92260,same as row 24,,33.728976,-116.402510
+Lenscrafters 0885 Westfield P,72840 Highway 111,Palm Desert,92260,Suite F201; LOW: Westfield Palm Desert mall point; county has 3 points for 72840 over ~211 m; pin may not be the storefront; Census 258 m away,,33.723728,-116.392716
+Judith Allred,221 Kiva Dr,Palm Desert,92260,county 221 KIVA DR PD 92260; Census 206 m away,,33.679532,-116.408183
+Pamela Henderson,167 Wikil Pl,Palm Desert,92260,county 167 WIKIL PL PD 92260,,33.682730,-116.412316
+Victoria Rusnak,29 Johnar Blvd,Rancho Mirage,92270,county 29 JOHNAR BLVD RM 92270; Census 112 m away,,33.764699,-116.430999
+Susan Funkey,71388 Country Club Dr,Rancho Mirage,92270,county 71388 COUNTRY CLUB DR RM 92270,,33.758116,-116.418721
+"Aztec Signal, William H. Mazur",84 La Cerra Drive,Rancho Mirage,92270,county 84 LA CERRA DR RM 92270,,33.752608,-116.419655
+Indigo European Motorcars LLC,71387 Highway 111,Rancho Mirage,92270,county 71387 HIGHWAY 111 RM 92270 (typ6),,33.745894,-116.418323
+Joel Bailey,69801 Camino Pacifico,Rancho Mirage,92270,county 69801 CAMINO PACIFICO RM 92270,,33.792885,-116.441121
+Orli Presser,4 Rancho Clancy,Rancho Mirage,92270,LOW: county has 1 and 3 Rancho Clancy but no 4; Census and OSM agree within 120 m; using the 11/16 Census point,,33.748152,-116.405194
+Souza Enterprises,51 Colonial Drive,Rancho Mirage,92270,county 51 COLONIAL DR RM 92270,,33.795837,-116.414711
+Eve Gindin,14 Via Bella,Rancho Mirage,92270,county 14 VIA BELLA RM 92270 (app showed V-A Bella); Census 102 m away,,33.811152,-116.424547
+Joe Arnstein,171 W Torremolinos Dr,Rancho Mirage,92270,county 171 TORREMOLINOS DR RM 92270 (county has no W prefix),,33.736318,-116.395220
+Richard W. Parker,155 Lake Shore Drive,Rancho Mirage,92270,county 155 LAKE SHORE DR RM 92270; Census 103 m away,,33.754848,-116.395852
+Stephanie Campisi,71435 Halgar Road,Rancho Mirage,92270,county 71435 HALGAR RD RM 92270,,33.736488,-116.418639
+Joseph Calac,35 Champagne Cir,Rancho Mirage,92270,county 35 CHAMPAGNE CIR RM 92270,,33.790008,-116.398634
+Ari Clare,16 Haig Dr,Rancho Mirage,92270,county 16 HAIG DR RM 92270,,33.755877,-116.416470
+Chabad of Rancho Mirage,72295 Via Marta,Rancho Mirage,92270,county 72295 VIA MARTA RM 92270; Census 103 m away,,33.788136,-116.400671
+Krystienne Delarosa,127 Clearwater Way,Rancho Mirage,92270,county 127 CLEARWATER WAY RM 92270,,33.800599,-116.400790
+Pjetur Sigurdson,62 Hillcrest Drive,Rancho Mirage,92270,county 62 HILLCREST DR RM 92270,,33.764124,-116.461135
+Pina Kamolnick,42 Provence Way,Rancho Mirage,92270,county 42 PROVENCE WAY RM 92270,,33.790715,-116.392897
+Izzy Malik,21 Dartmouth Dr,Rancho Mirage,92270,county 21 DARTMOUTH DR RM 92270,,33.767276,-116.417651
+Elsie Viray,30907 Las Flores Way,Thousand Palms,92276,county 30907 LAS FLORES WAY TP 92276,,33.824378,-116.389464
+Rosalba Soto,72952 30th Ave,Thousand Palms,92276,county 72952 30TH AVE TP 92276,,33.830781,-116.389346
+Ungerhaus Crewe Par,33391 San Lucas Trail,Thousand Palms,92276,county 33391 SAN LUCAS TRL TP 92276,,33.805308,-116.380360
+Michaeleen Prest,47391 Calico Cactus Ln,Palm Desert,92260,county 47391 CALICO CACTUS LN PD 92260,,33.703758,-116.387458
