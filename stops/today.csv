@@ -2,7 +2,7 @@ name,address,city,zip,notes,cutoff,lat,lng
 Jeff Gehl,43081 Via Orvieto,Indian Wells,92210,county 43081 Via Orvieto; Census 38 m away; OSM house 33 m away,,33.735313,-116.330573
 Christine Dorshorst,75097 Spyglass Dr,Indian Wells,92210,county 75097 Spyglass Dr (type 3); Census 25 m away; OSM no match,,33.726465,-116.353787
 Linda David,75931 Via Cortona,Indian Wells,92210,county 75931 Via Cortona; Census 53 m away; OSM no match,,33.730785,-116.339688
-Marriott's Shadow Ridge,9003 Shadow Ridge Rd,Palm Desert,92211,"county Shadow Ridge Rd (Palm Desert) has 9000 and 9002 (type 6) but no 9003; Census no match for 9003; OSM has two 9003 address points on the Shadow Ridge Road line, 38 m apart, 120-160 m from the county 9000/9002 points. left blank",,,
+Marriott's Shadow Ridge,9003 Shadow Ridge Rd,Palm Desert,92211,"county Shadow Ridge Rd (Palm Desert) has 9000 and 9002 (type 6) but no 9003; Census no match for 9003; OSM has two 9003 address points on the Shadow Ridge Road line, 38 m apart, 120-160 m from the county 9000/9002 points; Google Maps-only pin (exact match for 9003 Shadow Ridge Rd, no imprecise warning)",,33.7823296,-116.3843196
 Colt N Kane Inc,685 Box Canyon Trail,Palm Desert,92211,county 685 Box Canyon Trl (type 3); Census 89 m away; OSM house 86 m away; same pin as 11/19 and 11/30,,33.757572,-116.327107
 Anita Chmielak,75285 Buckley Dr,Palm Desert,92211,"only the county point was found (Census and OSM had no match); county Buckley Dr Palm Desert runs 75234-75330 in a clear sequence, with 75285 between 75282 and 75294",,33.782075,-116.364707
 Kimberly Steinberg,37548 Hollister Dr,Palm Desert,92211,county 37548 Hollister Dr; Census 46 m away; OSM house 49 m away,,33.775964,-116.375297
