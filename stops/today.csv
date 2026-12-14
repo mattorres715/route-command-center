@@ -1,37 +1,85 @@
 name,address,city,zip,notes,cutoff,lat,lng
-35530 Domani Dr,35530 Domani Dr,Palm Desert,92211,county 35530 Domani Dr; Census 21 m away; OSM building 3 m away,,33.788402,-116.382279
-74067 Kingston Ct W,74067 Kingston Ct W,Palm Desert,92211,county has 74067 W Kingston Ct (direction prefix); Census 60 m away; OSM no match; same pin as 12/02,,33.778323,-116.374240
-43400 Tennessee Ave,43400 Tennessee Ave,Palm Desert,92211,county 43400 Tennessee Ave; Census 49 m away; OSM house 41 m away,,33.733591,-116.320688
-49874 Crescent Psge,49874 Crescent Psge,Palm Desert,92211,county lists it as 49874 Crescent Passage (no suffix); Census 28 m away; OSM no match,,33.784028,-116.374306
-31200 Avenida Del Padre,31200 Avenida Del Padre,Cathedral City,92234,county 31200 Avenida Del Padre; Census 25 m away; OSM house 23 m away; same pin as 12/03,,33.821809,-116.460624
-32929 Shifting Sands Trl,32929 Shifting Sands Trl,Cathedral City,92234,county 32929 Shifting Sands Trl; Census 25 m away; OSM house 25 m away,,33.809146,-116.472650
-33800 Via Altamira,33800 Via Altamira,Cathedral City,92234,county 33800 Via Altamira; Census 33 m away; OSM house 33 m away,,33.802810,-116.462091
-69130 Victoria Dr,69130 Victoria Dr,Cathedral City,92234,"Apt E; county 69130 Victoria Dr (type 5, apartment; no unit E point); Census 38 m away; OSM house 35 m away",,33.798230,-116.455553
-32721 Navajo Trl,32721 Navajo Trl,Cathedral City,92234,county 32721 Navajo Trl; Census 23 m away; OSM house 20 m away,,33.810645,-116.469318
-132 Via Palermo,132 Via Palermo,Cathedral City,92234,county 132 Via Palermo; Census 73 m away; OSM street only,,33.820950,-116.447597
-30508 Pinnacle Dr,30508 Pinnacle Dr,Cathedral City,92234,county 30508 Pinnacle Dr; Census 26 m away; OSM house 18 m away,,33.826700,-116.451797
-31430 Avenida Ximino,31430 Avenida Ximino,Cathedral City,92234,county 31430 Avenida Ximino; Census 25 m away; OSM house 21 m away,,33.820211,-116.464894
-68111 Santiago Rd,68111 Santiago Rd,Cathedral City,92234,county 68111 Santiago Rd; Census 29 m away; OSM no match,,33.847866,-116.473359
-20 Cleveland St,20 Cleveland St,Cathedral City,92234,"county address points have no Cleveland St in Cathedral City (only in Corona, Riverside, Temecula, Menifee, Mecca); Census only has an interpolated point on a range numbered 98-2 (33.788579,-116.476813); OSM has the Cleveland street line but no house. left blank; Google Maps exact house-number match 12/9 (Google-only pin; county has no record)",,33.7881767,-116.4760934
-68335 Tortuga Rd,68335 Tortuga Rd,Cathedral City,92234,county 68335 Tortuga Rd; Census 25 m away; OSM no match,,33.835196,-116.469319
-68410 Paseo Real,68410 Paseo Real,Cathedral City,92234,county 68410 Paseo Real (type 3); Census 16 m away; OSM no match,,33.794673,-116.468414
-33800 Wishing Well Trl,33800 Wishing Well Trl,Cathedral City,92234,"Unit 1; county 33800 Wishing Well Trl (type 5, apartment; no unit 1 point); Census 37 m away; OSM house 33 m away",,33.802993,-116.465267
-22 Taylor Ave,22 Taylor Ave,Palm Desert,92260,"county 22 Taylor Ave, in sequence between county 20/21 and 23; Census 123 m away; OSM house 117 m away; low confidence",,33.766136,-116.360284
-2802 Retreat Cir,2802 Retreat Cir,Palm Desert,92260,county 2802 Retreat Cir (type 3); Census 47 m away; OSM street only,,33.768822,-116.371508
-73891 Hwy 111,73891 Hwy 111,Palm Desert,92260,"only the county point was found: county 73891 Highway 111 (type 6, commercial), in sequence between county 73885 and 73910; Census no match; OSM no match",,33.720829,-116.375461
-73591 Minzah Way,73591 Minzah Way,Palm Desert,92260,county 73591 Minzah Way (type 3); Census 23 m away; OSM house 20 m away; same pin as 12/07,,33.706248,-116.380659
-37130 Palm View Rd,37130 Palm View Rd,Rancho Mirage,92270,county 37130 Palm View Rd; Census 53 m away; OSM house 49 m away,,33.778791,-116.431739
-125 Royal Saint Georges,125 Royal Saint Georges,Rancho Mirage,92270,county has 125 Royal Saint Georges Way; Census 42 m away; OSM street only,,33.805093,-116.428818
-7 Villaggio Pl,7 Villaggio Pl,Rancho Mirage,92270,"county Villaggio Pl has 2, 3, 5, 8, 9 and up but no 7; Census (interpolated, range 1-99) and an OSM house point agree within 7 m but sit north of county 5, which does not fit the numbering; the 11/25 Google Maps-only pin (33.7711259,-116.4187600) is 128-135 m from them. left blank; Google Maps exact house-number match 12/9 (Google-only pin; county has no record)",,33.7711259,-116.41876
-13 Dartmouth Dr,13 Dartmouth Dr,Rancho Mirage,92270,county 13 Dartmouth Dr (type 3); Census 23 m away; OSM house 17 m away; same pin as 11/30 and 12/07,,33.766501,-116.417650
-35900 Bob Hope Dr,35900 Bob Hope Dr,Rancho Mirage,92270,Suite 110; pin is the county unit 110 point at 35900 Bob Hope Dr (19 unit points); Census 224 m away; OSM house 73 m away; same suite pin as 11/17-12/03; low confidence,,33.789740,-116.405359
-16 Moscato,16 Moscato,Rancho Mirage,92270,Moscato is a street with no suffix; county 16 Moscato; Census 26 m away; OSM street only,,33.804578,-116.413591
-275 Pimlico St,275 Pimlico St,Rancho Mirage,92270,"county address points have no Pimlico in Rancho Mirage (only in Eastvale, Moreno Valley, Mountain Center), and no 275 in Rancho Mirage on any street; Census only has an interpolated point on a range numbered 201-299 (33.769726,-116.440218); OSM has the Pimlico street line but no house. left blank; Google Maps exact house-number match 12/9 (Google-only pin; county has no record)",,33.7698034,-116.4403781
-70385 CA-111,70385 CA-111,Rancho Mirage,92270,"county has 70385 Highway 111 (Rancho Mirage, type 6); Census 43 m away; OSM street only",,33.757853,-116.436524
-5 Pinewood Cir,5 Pinewood Cir,Rancho Mirage,92270,county 5 Pinewood Cir; Census 138 m away; OSM no match; same pin as 11/25 and 11/30; low confidence,,33.787596,-116.415870
-364 Wimbledon Dr,364 Wimbledon Dr,Rancho Mirage,92270,county 364 Wimbledon Dr (type 3); Census 19 m away; OSM house 20 m away,,33.799825,-116.427382
-137 Desert West Dr,137 Desert West Dr,Rancho Mirage,92270,county has two 137 Desert West Dr points 331 m apart (type 1 and type 3); the type-1 point was used because Census is 22 m from it; OSM house 133 m away; same pin as 12/02,,33.787506,-116.438613
-34991 Mission Hills Dr,34991 Mission Hills Dr,Rancho Mirage,92270,"county 34991 Mission Hills Dr (type 3), in sequence between county 34989 and 35006; Census 277 m away; OSM house 270 m away; low confidence",,33.792811,-116.434727
-157 Waterford Cir,157 Waterford Cir,Rancho Mirage,92270,county 157 Waterford Cir; Census 53 m away; OSM house 36 m away,,33.769222,-116.425148
-4 Eric Cir,4 Eric Cir,Rancho Mirage,92270,county 4 Eric Cir (type 3); Census 58 m away; OSM house 58 m away,,33.761234,-116.409526
-21 Calle Del Norte,21 Calle Del Norte,Rancho Mirage,92270,"county 21 Calle Del Norte, in sequence between county 19 and 23; Census 151 m away; OSM house 147 m away; low confidence",,33.815011,-116.436124
+Deborah Garner,74915 N Chateau Cir,Indian Wells,92210,county 74915 N CHATEAU CIR (type 3); Census no match; OSM no match; only the county point was found,,33.717528,-116.357991
+Anne Park Maclachlan,76181 Via Saturnia,Indian Wells,92210,county 76181 VIA SATURNIA; Census 26 m away; OSM house 29 m away,,33.741144,-116.335079
+Joan Berger,74265 Desert Rose Ln,Indian Wells,92210,county 74265 DESERT ROSE LN; Census 35 m away; OSM no match,,33.705506,-116.369591
+Teresa Gamble,74623 Desert Arroyo Trl,Indian Wells,92210,"county 74623 DESERT ARROYO TRL, in sequence between county 74612 and 74634; Census 277 m away; OSM house 290 m away; low confidence",,33.686485,-116.360879
+Stephan Cori,45480 Vaidya Ct,Indian Wells,92210,county 45480 VAIDYA CT; Census 23 m away; OSM house 22 m away,,33.718570,-116.317169
+Karen Harlow,74939 Hwy 111,Indian Wells,92210,"list said ""74939 California 111""; county has 74900 and 74955 Highway 111 but no 74939; Google Maps business pin reused from 11/20, 11/23 and 12/07 (Karen Harlow for the Home); OSM lists the store 4 m from this pin; Census 90 m away",,33.7204474,-116.357664
+Debb Saretsky,76237 Via Arezzo,Indian Wells,92210,county 76237 VIA AREZZO; Census 39 m away; OSM house 33 m away,,33.739322,-116.334070
+Marlo Mitchell,75228 Hancock Pl,Indian Wells,92210,"county Hancock Pl in Indian Wells only has 75052, 75053, 75068 and 75069, no 75228 (on 12/04 county also had no 75116); Census only has an interpolated point on a range numbered 75000-75298 (33.719729,-116.352878); OSM no match. left blank; Google Maps exact house-number match 12/14 (Google-only pin; county has no record)",,33.7198987,-116.3522447
+Barney H. Adams,46565 E Eldorado Dr,Indian Wells,92210,"list said ""46565 East Eldorado""; county 46565 E ELDORADO DR; Census 40 m away; OSM no match",,33.710566,-116.332970
+Sandoval Alfredo,45510 Osage Ct,Indian Wells,92210,county 45510 OSAGE CT; Census 38 m away; OSM house 38 m away,,33.718475,-116.334637
+Greg Renker,47220 W El Dorado Dr,Indian Wells,92210,county 47220 W ELDORADO DR; Census 39 m away; OSM no match,,33.706069,-116.339670
+Karen Hickey,75395 Saint Andrews Ct,Indian Wells,92210,county 75395 ST ANDREWS CT (type 3); Census 29 m away; OSM no match,,33.723580,-116.350180
+Thomas Umberg,74265 Quail Lakes Dr,Indian Wells,92210,"county 74265 QUAIL LAKES DR, in sequence between county 74255 and 74275; Census 280 m away; OSM no match; low confidence",,33.710370,-116.372421
+Carlyse F Ciocca,47211 Vintage Dr E,Indian Wells,92210,unit 117; pin is the county unit 117 point at 47211 E VINTAGE DR; Census 55 m away; OSM house 57 m away (OSM also has a second 47211 point 517 m away); same pin as 11/16,,33.708210,-116.349303
+Lynn Johnson,44360 Lakeside Dr,Indian Wells,92210,county 44360 LAKESIDE DR (type 3); Census 39 m away; OSM house 40 m away,,33.727361,-116.355506
+Jerry Jara,37570 College Dr,Palm Desert,92211,"bldg B7, unit 201; county College Dr in Palm Desert only has 37540 (type 5, apartment), no 37570; Census only has an interpolated point on a range numbered 37500-37698 (33.774488,-116.359622); OSM has a 37570 College Drive house point (33.775264,-116.357957) 176 m from Census and 86 m from county 37540. left blank; Google Maps exact house-number match 12/14 (Google-only pin; county has no record)",,33.7750312,-116.357929
+Jennifer Lien,77622 Country Club Dr,Palm Desert,92211,"#P; county 77622 COUNTRY CLUB DR (type 6); Census 67 m away; OSM house 62 m away; same pin as 11/19, 12/04 and 12/07",,33.758825,-116.310133
+Attn Pimon,42980 Wisconsin Ave,Palm Desert,92211,county 42980 WISCONSIN AVE; Census 42 m away; OSM house 39 m away; same pin as 11/13-11/27,,33.737469,-116.319330
+Charlie Bibby,78937 Regalo Ln,Palm Desert,92211,county 78937 REGALO LN; Census 14 m away; OSM no match,,33.758588,-116.287391
+Patricia Lisciopenny,42242 Sand Dune Dr,Palm Desert,92211,county 42242 SAND DUNE DR (type 3); Census 16 m away; OSM house 12 m away; same pin as 11/13,,33.743112,-116.329092
+Attn Benja,42980 Wisconsin Ave,Palm Desert,92211,county 42980 WISCONSIN AVE; Census 42 m away; OSM house 39 m away; same pin as 11/13-11/27; same address as Attn Pimon,,33.737469,-116.319330
+Sonya Mahony,293 White Horse Trl,Palm Desert,92211,county 293 WHITE HORSE TRL (type 3); Census 20 m away; OSM house 29 m away,,33.754950,-116.334365
+Colette Renker,66 Laken Ln,Palm Desert,92211,county 66 LAKEN LN; Census 64 m away; OSM house 58 m away,,33.747900,-116.339738
+Nathaniel Domagala,161 Old Ranch Rd,Palm Desert,92211,"county 161 OLD RANCH RD (type 6), in sequence between county 141 and 171; Census 160 m away; OSM no match; low confidence",,33.754730,-116.351659
+Mariana Nunes Da Silva,7 Margarita Rd,Palm Desert,92260,county 7 MARGARITA RD (type 3); Census 44 m away; OSM street only,,33.753135,-116.371302
+Severt Thurston,47760 Quercus Ln,Palm Desert,92260,county 47760 QUERCUS LN (type 3); Census 36 m away; OSM house 36 m away,,33.694645,-116.386285
+Mariana Nunes da Silva,7 Margarita Rd,Palm Desert,92260,county 7 MARGARITA RD (type 3); Census 44 m away; OSM street only; same address as row 25,,33.753135,-116.371302
+Robert Priest,40557 Clover Ln,Palm Desert,92260,county 40557 CLOVER LN; Census 25 m away; OSM house 25 m away,,33.753804,-116.389869
+Spataro Giovanni,72771 Sierra Vista Rd,Palm Desert,92260,county lists it as 72771 SIERRA VISTA (no suffix); Census 45 m away; OSM house 42 m away; same pin as 11/16 and 11/30,,33.726377,-116.394867
+Mister Marcus,73400 El Paseo,Palm Desert,92260,"Suite B6; county has 73399, 73405 and 73470 El Paseo but no 73400; Google Maps-only pin reused from 11/30 (exact match for 73400 El Paseo, please double-check); OSM house 96 m away; Census 104 m away",,33.7199696,-116.3834923
+Bobby DW Acosta,74550 Fairway Dr,Palm Desert,92260,county 74550 FAIRWAY DR; Census 25 m away; OSM no match; same pin as 11/30 and 12/01,,33.714969,-116.364195
+Blanca Luz Gonzalez,43101 Portola Ave,Palm Desert,92260,space 35; Palm Desert Mobile Estates; county lists the individual spaces under 43155 Portola Ave; pin is space 35; Census 527 m away and OSM house 519 m away are the park entrance point at 43101; same space-35 pin as 11/19,,33.734253,-116.377781
+Akira Menji,72509 Sandstone Ln,Palm Desert,92260,county 72509 SANDSTONE LN (type 3); Census 54 m away; OSM house 45 m away,,33.697053,-116.400270
+Angel Rubio,74855 Country Club Dr,Palm Desert,92260,"county has two 74855 COUNTRY CLUB DR points (type 6) 310 m apart; pin is the western point, 36 m from the OSM Starbucks at 74855; Census no match; low confidence (resort/complex point)",,33.755214,-116.361897
+Ben Walderman,137 Navtem Pl,Palm Desert,92260,county lists 137 as NAVTEM DR; Census and OSM have Navtem Pl; Census 105 m away; OSM house 105 m away; same pin as 11/16 (Barry Walderman); low confidence,,33.680709,-116.413122
+Sharlei Yvonne Luciano,73780 Calle Bisque,Palm Desert,92260,county 73780 CALLE BISQUE (type 3); Census 21 m away; OSM house 16 m away,,33.754158,-116.377327
+Luke David Walters,74401 Hovley Ln E,Palm Desert,92260,"unit 1622; county 74401 E HOVLEY LN (type 5, apartment; no unit 1622 point); Census 201 m away; OSM house 199 m away; low confidence (complex point)",,33.745220,-116.366421
+Grant Fuhr,2272 Via Alba,Palm Desert,92260,county 2272 VIA ALBA (type 3); Census 31 m away; OSM house 23 m away,,33.759446,-116.385687
+Jill Lansford Meta Platforms,38020 Cabin Cir,Palm Desert,92260,county 38020 CABIN CIR; Census 38 m away; OSM house 44 m away,,33.772277,-116.377910
+Lenscrafters Westfield Palm D (Laurie B Martinez),72840 Hwy 111,Palm Desert,92260,"county has 3 points for 72840 HWY 111 spread over about 211 m; pin is the same point as 12/04 (Westfield Palm Desert mall point, may not be the storefront); Census 258 m away; OSM mall point 227 m away; low confidence",,33.723728,-116.392716
+Judy Keener,143 Tepin Way,Palm Desert,92260,"county 143 TEPIN WAY, in sequence; Census 186 m away; OSM house 188 m away (OSM also has a second 143 point 140 m away); low confidence",,33.679971,-116.421693
+Debbie Frost,113 Tepin Way,Palm Desert,92260,"county 113 TEPIN WAY, in sequence; Census 51 m away; OSM house 47 m away (OSM also has a second 113 point 184 m away)",,33.680482,-116.419717
+Westin Desert Willow Villas,75 Willow Ridge,Palm Desert,92260,county Willow Ridge has buildings 12-29 and 62 but no 75; Google-only pin reused from 11/30 (Westin Desert Willow Villas; Google ZIP 92211); OSM resort points 64-208 m away; Census interpolated point 570 m away,,33.7637550,-116.3715642
+Lillian Clarke,73350 El Paseo,Palm Desert,92260,Suite 101; pin is the county unit 101 point at 73350 EL PASEO; Census 44 m away; OSM no match,,33.720008,-116.384826
+Selke Christian,47340 Amir Dr,Palm Desert,92260,county 47340 AMIR DR (type 3); Census 119 m away; OSM house 119 m away; low confidence,,33.704381,-116.381964
+River Hudson,46205 Portola Ave,Palm Desert,92260,"Unit C; county 46205 PORTOLA AVE (type 5, apartment; no unit C point); Census 21 m away; OSM house 16 m away",,33.712588,-116.373943
+Katherine Williams,71388 Cypress Dr,Rancho Mirage,92270,county 71388 CYPRESS DR; Census 105 m away; OSM no match; same pin as 12/02; low confidence,,33.755075,-116.418978
+Tammy Windsor,73 Prosecco,Rancho Mirage,92270,Prosecco is a street with no suffix; county 73 PROSECCO; Census 82 m away; OSM street only; low confidence (borderline),,33.808958,-116.413126
+Janet Sheppard,7 Villaggio Pl,Rancho Mirage,92270,"county Villaggio Pl has 2, 3, 5, 8, 9 and up but no 7; Google Maps-only pin reused from 12/09 (exact house-number match; also used 11/25, please double-check); Census 135 m away; OSM house 128 m away",,33.7711259,-116.41876
+Glenn S Koach,400 Loch Lomond Rd,Rancho Mirage,92270,"county 400 LOCH LOMOND RD, in sequence between county 398 and 402; Census 635 m away (interpolated on a range numbered 218-498); OSM house 619 m away (near county 348-350); low confidence",,33.804038,-116.433567
+Michele Carraher,70830 O'Reilly Ct,Rancho Mirage,92270,county 70830 OREILLY CT; Census 38 m away; OSM no match,,33.780259,-116.426477
+Alex Lando,19 Villaggio Pl,Rancho Mirage,92270,"county 19 VILLAGGIO PL, in sequence; Census 331 m away (interpolated on a range numbered 1-99); OSM house 326 m away (OSM 7 and 19 share one spot); low confidence",,33.769073,-116.418729
+Montse Sackler,125 Royal Saint Georges,Rancho Mirage,92270,county has 125 ROYAL SAINT GEORGES WAY; same pin as 12/09; OSM street only,,33.805093,-116.428818
+Personal,2 Marseilles Rd,Rancho Mirage,92270,county 2 MARSEILLES RD; Census no match; OSM no match; only the county point was found,,33.788084,-116.395858
+N Anderson Papillion,142 Columbia Dr,Rancho Mirage,92270,"list said ""142 Columbia Dr House"" (""House"" treated as a note); county 142 COLUMBIA DR (type 3); Census 61 m away; OSM house 54 m away",,33.771624,-116.420435
+Daniel Macwilliams,23 Mount Holyoke Dr,Rancho Mirage,92270,county lists it as 23 MT HOLYOKE DR (type 3); Census 22 m away; OSM house 18 m away,,33.758738,-116.419317
+William Pinkston,31 Augusta Dr,Rancho Mirage,92270,county 31 AUGUSTA DR (type 3); Census 43 m away; OSM house 40 m away,,33.797012,-116.406671
+Gaston Frissiones,60 Princeton Dr,Rancho Mirage,92270,"county 60 PRINCETON DR (type 3), in sequence between county 56 and 62; Census 156 m away; OSM house 149 m away; low confidence",,33.764323,-116.425199
+Adelaide Jessup,16 Ledgestone Ln,Rancho Mirage,92270,"Census 261 m away and OSM house 266 m away (near county 4-7); county has 1-17 in a clear sequence, so the county point was used; same pin as 11/25 and 11/30; low confidence",,33.785389,-116.431284
+Danny J Rivera Del Toro,93 Via Santo Tomas,Rancho Mirage,92270,"list said ""93 Via Santo Tomas Drive""; county lists it as 93 VIA SANTO TOMAS (no suffix); Census 19 m away; OSM house 13 m away (OSM also has a second 93 point 215 m away)",,33.799897,-116.445868
+Matt Peterson,16 Mcgill Dr,Rancho Mirage,92270,county 16 MCGILL DR (type 3); Census 21 m away; OSM house 15 m away,,33.758986,-116.422115
+Joe Arnstein,171 Torremolinos Dr,Rancho Mirage,92270,county 171 TORREMOLINOS DR (type 3); OSM street only; same pin as 12/04,,33.736318,-116.395220
+Margaret Marker,64 Colonial Dr,Rancho Mirage,92270,Census 6 m from OSM house; same pin as 12/02,,33.794181,-116.415321
+Aston Martin Rancho Mirage,71387 Hwy 111,Rancho Mirage,92270,"county 71387 HIGHWAY 111 (type 6, dealership point); Census 75 m away; OSM street only; same pin as 11/13-12/08",,33.745894,-116.418323
+Allison Horgan,17 Pinot Noir,Rancho Mirage,92270,county 17 PINOT NOIR (no suffix); same pin as 12/03,,33.804156,-116.411478
+Minnelli Andrew,5 Pinewood Cir,Rancho Mirage,92270,"county 5 PINEWOOD CIR; Census 138 m away; OSM no match; same pin as 11/25, 11/30 and 12/09; low confidence",,33.787596,-116.415870
+Andrew Minnelli,5 Pinewood Cir,Rancho Mirage,92270,"county 5 PINEWOOD CIR; Census 138 m away; OSM no match; same pin as 11/25, 11/30 and 12/09; low confidence; same address as row 66",,33.787596,-116.415870
+McLaren Rancho Mirage,71387 Hwy 111,Rancho Mirage,92270,"county 71387 HIGHWAY 111 (type 6, dealership point); Census 75 m away; OSM street only; same pin as 11/13-12/08",,33.745894,-116.418323
+Aston Martin Rancho Mirage,71387 Hwy 111,Rancho Mirage,92270,"county 71387 HIGHWAY 111 (type 6, dealership point); Census 75 m away; OSM street only; same pin as 11/13-12/08",,33.745894,-116.418323
+Richard Ralph,43197 Joshua Rd,Rancho Mirage,92270,"county 43197 JOSHUA RD, Rancho Mirage 92270 (the listed city is correct); Census 62 m away; OSM house 52 m away",,33.734914,-116.400337
+Rob Jennings,70378 Pecos Rd,Rancho Mirage,92270,county 70378 PECOS RD; Census 58 m away; OSM no match; same pin as 12/02 and 12/08,,33.753839,-116.436428
+Kathy Collins,49 Calle Regina,Rancho Mirage,92270,county 49 CALLE REGINA (type 3); Census 16 m away; OSM house 16 m away,,33.781255,-116.439872
+Mandy Davis Aitken,17 Boulder Ln,Rancho Mirage,92270,county 17 BOULDER LN; Census 138 m away; OSM house 132 m away; low confidence,,33.784443,-116.430422
+Ava Bagheri,12 Ivy League Cir,Rancho Mirage,92270,county 12 IVY LEAGUE CIR; Census 112 m away; OSM house 104 m away; low confidence,,33.749499,-116.407640
+Indigo European Motorcars LLC,71387 Hwy 111,Rancho Mirage,92270,"list said ""71387 Highway 000111""; 71387 Hwy 111 was used; county 71387 HIGHWAY 111 (type 6, dealership point); Census 75 m away; OSM street only; same pin as 11/13-12/08",,33.745894,-116.418323
+Roy Weston,11 Tennis Club Dr,Rancho Mirage,92270,county 11 TENNIS CLUB DR (type 3); Census 91 m away; OSM house 88 m away; low confidence,,33.771465,-116.436578
+Sam Nicholls,10109 Lakeview Dr,Rancho Mirage,92270,"county 10109 LAKEVIEW DR, Rancho Mirage (type 3), in sequence between county 10108 and 10110; Census 30 m away; OSM house 36 m away",,33.793528,-116.423571
+Kayla Gordon,10 Siena Vista Ct,Rancho Mirage,92270,county 10 SIENA VISTA CT; Census 95 m away; OSM house 88 m away; same pin as 11/23; low confidence,,33.797071,-116.404144
+Dawn Bown,8 Big Sioux Rd,Rancho Mirage,92270,county 8 BIG SIOUX RD; Census 111 m away; OSM house 106 m away; low confidence,,33.782154,-116.422978
+Burton C Blaurock OD,42452 Bob Hope Dr,Rancho Mirage,92270,"Suite 1; county 42452 BOB HOPE DR has units A, B, C and D (all within about 30 m) but no unit 1; pin is the county unit A point; Census 242 m away; OSM house 243 m away; low confidence (complex point)",,33.736732,-116.406752
+Jocelyn Snower,29 Hillcrest Dr,Rancho Mirage,92270,"county Hillcrest Dr in Rancho Mirage has 30, 31, 60-63 but no 29; Census only has an interpolated point on a range numbered 31-1 (33.762998,-116.461905); OSM has a 29 Hillcrest Drive house point (33.763270,-116.462256) 44 m from Census and 42 m from county 30. left blank; Google Maps exact house-number match 12/14 (Google-only pin; county has no record)",,33.763261,-116.462258
+Candice Pedersen,2 Cork Tree,Rancho Mirage,92270,Cork Tree is a street with no suffix; county 2 CORK TREE; Census 28 m away; OSM street only,,33.811814,-116.422772
+Regional Avionics Repair LLC,72230 Woburn Ct,Thousand Palms,92276,"county Woburn Ct numbers only run through 72215, no 72230; Google Maps-only pin reused from 11/30 and 12/01 (exact match for 72230 Woburn Ct, please double-check); Census 52 m away; OSM no match",,33.8263000,-116.4020884
+Clay Hounihan,32600 Flagstaff Ave,Thousand Palms,92276,county 32600 FLAGSTAFF AVE; Census 16 m away; OSM house 11 m away; same pin as 12/01,,33.811893,-116.385575
