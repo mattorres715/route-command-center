@@ -38,6 +38,10 @@ main{flex:1;min-height:0;display:grid}#mapwrap{position:relative;min-height:0}#m
 .tl-satn{filter:brightness(.75)}
 .pin{width:34px;height:34px;border-radius:50%;border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px}
 .pin.sel{transform:scale(1.25);box-shadow:0 0 0 4px var(--ac),0 4px 12px rgba(0,0,0,.4)}
+.me-wrap{background:transparent!important;border:none!important}
+.me-dot{width:100%;height:100%;box-sizing:border-box;border-radius:50%;background-color:#ff1a1a;background-image:radial-gradient(circle,#fff 0 2.5px,#ff1a1a 3.5px);border:3px solid #fff;box-shadow:0 0 0 0 rgba(255,26,26,.6),0 1px 4px rgba(0,0,0,.45);animation:me-pulse 2s ease-out infinite}
+@keyframes me-pulse{0%{box-shadow:0 0 0 0 rgba(255,26,26,.6),0 1px 4px rgba(0,0,0,.45)}70%{box-shadow:0 0 0 14px rgba(255,26,26,0),0 1px 4px rgba(0,0,0,.45)}100%{box-shadow:0 0 0 14px rgba(255,26,26,0),0 1px 4px rgba(0,0,0,.45)}}
+@media (prefers-reduced-motion:reduce){.me-dot{animation:none;box-shadow:0 0 0 7px rgba(255,26,26,.4),0 1px 4px rgba(0,0,0,.45)}}
 .fab{position:absolute;z-index:500;top:12px;border-radius:24px;box-shadow:var(--sh);min-height:46px;padding:8px 18px;background:var(--card);color:var(--ink)}
 #next{right:12px}#fit{left:62px}#opt{top:68px;right:12px;color:var(--ac)}#lyr{top:68px;left:62px}#loc{top:124px;right:12px}#loc.on{background:var(--ac);color:var(--onac)}
 #card{position:absolute;left:0;right:0;bottom:0;z-index:600;background:var(--card);border-radius:24px 24px 0 0;box-shadow:0 -4px 20px rgba(0,0,0,.25);padding:14px 16px;max-height:68%;overflow:auto;display:grid;gap:10px}
@@ -84,7 +88,7 @@ section.box h2{font-size:17px;margin:0;font-weight:600}small{color:var(--mut)}la
 <div id="hsum"></div><div class="hbar"><i id="hfill"></i></div></header>
 <nav><button data-t="map" class="on"><span>🗺️</span>Map</button><button data-t="stops"><span>📋</span>Stops</button><button data-t="tools"><span>⚙️</span>Tools</button></nav><button id="showtop" onclick="toggleHead()" aria-label="Show the top section" title="Show the top section">⌄</button>
 <main>
-<div id="mapwrap"><div id="map"></div><button id="next" class="fab" onclick="goNext()">▶ Next stop</button><button id="fit" class="fab" onclick="drawMap(true)">⤢ All</button><button id="opt" class="fab" onclick="optimize()">⚡ Optimize</button><button id="lyr" class="fab" onclick="cycleBase()">🗺 Streets</button><button id="loc" class="fab" onclick="locToggle()">📍 Locate</button><button id="mode" class="fab" onclick="cycleMode()">⚡ Fastest</button><div id="card" hidden></div></div>
+<div id="mapwrap"><div id="map"></div><button id="next" class="fab" onclick="goNext()">▶ Next stop</button><button id="fit" class="fab" onclick="showAll()">⤢ All</button><button id="opt" class="fab" onclick="optimize()">⚡ Optimize</button><button id="lyr" class="fab" onclick="cycleBase()">🗺 Streets</button><button id="loc" class="fab" onclick="locToggle()">📍 Locate</button><button id="mode" class="fab" onclick="cycleMode()">⚡ Fastest</button><div id="card" hidden></div></div>
 <div id="side">
 <div id="stops">
 <div class="row"><button class="pri" onclick="loadToday()">Load today's stops</button></div>
@@ -320,11 +324,19 @@ function seqOf(s){
  return ''}
 const pinHtml=(s,l,c)=>{const tg=(s.st==='done'||s.st==='skip')?'':tagOf(s),bg=tg?TAGCOL[tg]:color(s),ink=tg?TAGINK[tg]:(s.st==='attn'?'#000':'#fff');return `<div class="pin${c?' sel':''}" style="background:${bg};color:${ink}">${l}</div>`};
 function initMap(){map=L.map('map').setView([33.77,-116.35],10);
+ const mePane=map.createPane('mePane');mePane.style.zIndex=640;mePane.style.pointerEvents='none';
  const A='© OpenStreetMap contributors',E='https://server.arcgisonline.com/ArcGIS/rest/services/',T=(u,o)=>L.tileLayer(E+u+'/MapServer/tile/{z}/{y}/{x}',o),OSM='https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 BASES=[{n:'Streets',day:T('World_Street_Map',{maxZoom:19,className:'tl-day',attribution:'Tiles © Esri'}),night:L.layerGroup([T('Canvas/World_Dark_Gray_Base',{maxNativeZoom:16,maxZoom:17,className:'tl-night',attribution:'Tiles © Esri'}),T('Canvas/World_Dark_Gray_Reference',{maxNativeZoom:16,maxZoom:17,className:'tl-night'})]),nz:17},
  {n:'Detailed',day:L.tileLayer(OSM,{maxZoom:19,className:'tl-day',attribution:A}),night:L.tileLayer(OSM,{maxZoom:19,className:'tl-osmn',attribution:A})},
  {n:'Satellite',day:T('World_Imagery',{maxZoom:19,attribution:'Imagery © Esri'}),night:T('World_Imagery',{maxZoom:19,className:'tl-satn',attribution:'Imagery © Esri'})}];applyBase();
  layer=L.layerGroup().addTo(map);map.on("dragstart",()=>{if(locMode===2){locMode=1;locUI()}});map.on('click',e=>{if(!placing)return;const s=byId(placing);placing=null;if(!s)return;snap();RM={};routeLine=null;s.lat=e.latlng.lat;s.lng=e.latlng.lng;s.ver=true;s.pin=true;s.src="Pinned by you on the map";s.warn="";locSet(s,"pinned");locInfo();learnLoc(s);save();render();toast('Pin placed and marked verified')})}
+// Glide when All is tapped. Same padding and max zoom as a plain fit. A drag already
+// drops Following to Live; All does too, so the next GPS fix does not cancel the flight.
+function fitView(pts,fly){const opt={padding:[40,40],maxZoom:16};if(!pts.length)return;if(fly&&locMode===2){locMode=1;locUI()}
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ if(fly&&!reduce){try{map.flyToBounds(pts,Object.assign({duration:1.05},opt));return}catch(e){}}
+ map.fitBounds(pts,fly?Object.assign({animate:false},opt):opt)}
+function showAll(){drawMap('fly')}
 function drawMap(fit){layer.clearLayers();const list=ordered(),pts=[];
  list.forEach(s=>{if(s.lat==null||(!vis(s)&&sel!==s.id))return;pts.push([s.lat,s.lng]);
   const sz=34;L.marker([s.lat,s.lng],{icon:L.divIcon({className:'',html:pinHtml(s,seqOf(s),sel===s.id),iconSize:[sz,sz],iconAnchor:[sz/2,sz/2]}),zIndexOffset:sel===s.id?1000:s.pr==='A'?500:0}).on('click',()=>select(s.id,false)).addTo(layer)});
@@ -332,7 +344,7 @@ function drawMap(fit){layer.clearLayers();const list=ordered(),pts=[];
  if($('#showLine').checked){if(routeLine&&view==='cur')L.polyline(routeLine,{color:'#1a73e8',weight:5,opacity:.85}).addTo(layer);else if(path.length>1)L.polyline(path,{color:'#171717',weight:3,dashArray:'6 8',opacity:.7}).addTo(layer)}
  if(startPt)L.circleMarker([startPt.lat,startPt.lng],{radius:9,color:'#fff',weight:3,fillColor:'#1a73e8',fillOpacity:1}).bindTooltip('Start').addTo(layer);
  if(endPt)L.marker([endPt.lat,endPt.lng],{icon:L.divIcon({className:'',html:'<div class="pin" style="background:#17181c;color:#fff">🏁</div>',iconSize:[34,34],iconAnchor:[17,17]})}).bindTooltip('End').addTo(layer);
- if(startPt)pts.push([startPt.lat,startPt.lng]);if(endPt)pts.push([endPt.lat,endPt.lng]);if(fit&&pts.length)map.fitBounds(pts,{padding:[40,40],maxZoom:16})}
+ if(startPt)pts.push([startPt.lat,startPt.lng]);if(endPt)pts.push([endPt.lat,endPt.lng]);if(fit&&pts.length)fitView(pts,fit==='fly')}
 function select(id,zoom=true){sel=id;render();const s=byId(id);if(zoom){show('map');if(s&&s.lat!=null)setTimeout(()=>map.flyTo([s.lat,s.lng],Math.max(map.getZoom(),16),{duration:.6}),80)}}
 const nextStop=()=>{const l=ordered();return l.find(s=>s.st==='todo')||l.find(s=>s.st==='attn')};
 function goNext(){const s=nextStop();s?select(s.id):toast('No remaining stops')}
@@ -456,8 +468,10 @@ function toggleHead(){setNoHead(!document.body.classList.contains("nohead"),true
 // Refresh button: save, pick up a newer app version if one is waiting, then reload. (Pull-down-to-refresh is turned off in CSS.)
 async function appRefresh(){save();toast("Refreshing…");try{const r='serviceWorker' in navigator&&await navigator.serviceWorker.getRegistration();if(r){await r.update().catch(()=>{});if(r.waiting){r.waiting.postMessage("skipWaiting");await new Promise(ok=>{navigator.serviceWorker.addEventListener("controllerchange",ok,{once:true});setTimeout(ok,2000)})}}}catch(e){}location.reload()}
 function locUI(){const b=$("#loc");b.textContent=locMode===2?"🎯 Following":locMode===1?"📍 Live":"📍 Locate";b.classList.toggle("on",locMode>0)}
+const MELOC="#ff1a1a";
+function meIcon(){return L.divIcon({className:"me-wrap",html:'<div class="me-dot" role="img" aria-label="Your location"></div>',iconSize:[24,24],iconAnchor:[12,12]})}
 function onFix(p){const c=p.coords;meFix={lat:c.latitude,lng:c.longitude,acc:c.accuracy};const ll=[meFix.lat,meFix.lng];
- if(!meDot){meAcc=L.circle(ll,{radius:c.accuracy,color:"#1a73e8",weight:1,fillOpacity:.12,interactive:false}).addTo(map);meDot=L.circleMarker(ll,{radius:9,color:"#fff",weight:3,fillColor:"#1a73e8",fillOpacity:1,interactive:false}).addTo(map);if(locMode===2)map.setView(ll,Math.max(map.getZoom(),15))}
+ if(!meDot){meAcc=L.circle(ll,{radius:c.accuracy,color:MELOC,weight:1,fillColor:MELOC,fillOpacity:.16,interactive:false}).addTo(map);meDot=L.marker(ll,{pane:"mePane",icon:meIcon(),interactive:false,keyboard:false}).addTo(map);if(locMode===2)map.setView(ll,Math.max(map.getZoom(),15))}
  else{meAcc.setLatLng(ll).setRadius(c.accuracy);meDot.setLatLng(ll);if(locMode===2)map.panTo(ll)}}
 function locStop(){if(watchId!==null)navigator.geolocation.clearWatch(watchId);watchId=null;locMode=0;if(meDot){meDot.remove();meAcc.remove()}meDot=meAcc=meFix=null;locUI()}
 function locToggle(){if(locMode===0){if(!window.isSecureContext)return toast("Location only works when the app is opened from its https website (GitHub Pages), not from a downloaded file.");if(!navigator.geolocation)return toast("Location is not available on this device");locMode=2;
