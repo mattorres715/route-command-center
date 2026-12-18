@@ -81,6 +81,17 @@ section.box h2{font-size:17px;margin:0;font-weight:600}small{color:var(--mut)}la
 @media(min-width:800px){main{grid-template-columns:1.4fr 1fr}#side{border-left:1px solid var(--line)}#stops{display:block}#tools{display:none}
  body[data-tab=tools] #stops{display:none}body[data-tab=tools] #tools{display:block}
  nav{order:1;box-shadow:0 1px 3px rgba(60,64,67,.2)}nav button{flex-direction:row;gap:8px;font-size:15px;min-height:48px}#toast{bottom:24px}}
+#ocrModal{position:fixed;inset:0;z-index:3000;background:rgba(32,33,36,.46);display:flex;align-items:flex-end;justify-content:center}
+#ocrModal[hidden]{display:none}
+.ocrpanel{background:var(--card);color:var(--ink);width:min(680px,100%);max-height:min(92vh,920px);overflow:auto;border-radius:20px 20px 0 0;padding:14px 14px calc(16px + env(safe-area-inset-bottom));display:grid;gap:10px;box-shadow:var(--sh)}
+@media(min-width:800px){#ocrModal{align-items:center;padding:24px}.ocrpanel{border-radius:20px;max-height:86vh}}
+.ocrrow{display:grid;gap:6px;background:var(--bg);border-radius:14px;padding:10px;border:2px solid transparent}
+.ocrrow.bad{border-color:var(--r);background:#fce8e6}body.dark .ocrrow.bad{background:#3a2220}
+.ocrflags{display:flex;gap:6px;flex-wrap:wrap}
+.ocrprog{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:14px}
+.ocrprog li{color:var(--mut)}.ocrprog li.done{color:var(--g)}.ocrprog li.err{color:var(--r)}
+#ocrRaw{white-space:pre-wrap;background:var(--bg);border-radius:12px;padding:10px;max-height:220px;overflow:auto;font:13px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.ocrnote{background:#fef7e0;color:#5f4300;padding:8px 12px;border-radius:12px}body.dark .ocrnote{background:#3a3210;color:#ffe9a0}
 </style></head>
 <body data-tab="map">
 <header><h1>Route Command Center</h1><button id="theme" class="hic" onclick="toggleDark()" aria-label="Theme">🌗</button><button id="rfr" class="hic" onclick="appRefresh()" aria-label="Refresh the app" title="Refresh the app">↻</button><button id="hbtn" class="hic" onclick="toggleHead()" aria-label="Hide the top section" title="Hide the top section">⌃</button><i class="hbr"></i>
@@ -91,7 +102,8 @@ section.box h2{font-size:17px;margin:0;font-weight:600}small{color:var(--mut)}la
 <div id="mapwrap"><div id="map"></div><button id="next" class="fab" onclick="goNext()">▶ Next stop</button><button id="fit" class="fab" onclick="showAll()">⤢ All</button><button id="opt" class="fab" onclick="optimize()">⚡ Optimize</button><button id="lyr" class="fab" onclick="cycleBase()">🗺 Streets</button><button id="loc" class="fab" onclick="locToggle()">📍 Locate</button><button id="mode" class="fab" onclick="cycleMode()">⚡ Fastest</button><div id="card" hidden></div></div>
 <div id="side">
 <div id="stops">
-<div class="row"><button class="pri" onclick="loadToday()">Load today's stops</button></div>
+<div class="row"><button class="pri" onclick="loadToday()">Load today's stops</button><button class="pri" onclick="ocrPick()">Scan Photos</button></div>
+<small>Scan Photos reads a picture of the scanner screen on this phone. Load today's stops is unchanged.</small>
 <div class="grid" id="stats"></div><div class="bar"><i id="barfill"></i></div><div id="etac" class="etac" hidden></div>
 <div class="row"><button class="pri" onclick="goNext()">▶ Next stop</button><button class="warn" onclick="optimize()">⚡ Optimize route</button></div>
 <div class="filters"><input id="q" placeholder="Search name, address, notes" oninput="renderList()">
@@ -101,8 +113,9 @@ section.box h2{font-size:17px;margin:0;font-weight:600}small{color:var(--mut)}la
 <div id="colorbar"></div><div id="list"></div></div>
 <div id="tools">
 <section class="box"><h2>Add stops</h2>
-<button class="pri" onclick="loadToday()">Load today's stops</button>
+<div class="row"><button class="pri" onclick="loadToday()">Load today's stops</button><button class="pri" onclick="ocrPick()">Scan Photos</button></div>
 <small>Loads the published list for today. If this day already has stops, you'll be asked before they are replaced.</small>
+<small>Scan Photos: choose one or more pictures of the scanner screen (camera or library). Text is read on this phone. You review every stop before it is added. Paste and Load today's stops still work the same.</small>
 <small>Or add them yourself, one stop per line: Name, Street, City, ZIP, Notes, Closes, Lat, Lng (last three optional). A header row also works, and may include an optional color column (red, orange, yellow, green, blue or purple).</small>
 <textarea id="paste" rows="6" placeholder="Acme Dental, 120 Main St, Phoenix, 85004, back door"></textarea>
 <div class="row"><button class="pri" onclick="addFromBox()">Add stops</button><button onclick="$('#fileStops').click()">Load CSV file</button></div>
@@ -145,6 +158,20 @@ section.box h2{font-size:17px;margin:0;font-weight:600}small{color:var(--mut)}la
 <button onclick="clearDay()">Clear this day’s stops</button></section>
 </div></div></main>
 <div id="toast" hidden></div>
+<div id="ocrModal" hidden>
+<div class="ocrpanel" role="dialog" aria-modal="true" aria-labelledby="ocrTitle">
+<div class="chead"><b id="ocrTitle">Photo to Stops</b><button type="button" class="x" onclick="ocrClose()" aria-label="Close">✕</button></div>
+<small id="ocrLead">Photos stay on this phone. Check every stop, then load them into the route.</small>
+<ul class="ocrprog" id="ocrProg"></ul>
+<div id="ocrReview" hidden>
+<div class="ocrnote" id="ocrSum"></div>
+<div id="ocrRows"></div>
+<button type="button" onclick="ocrAdd()">+ Add stop</button>
+<details><summary>Raw OCR text</summary><pre id="ocrRaw"></pre></details>
+<div class="row"><button type="button" class="pri" onclick="ocrLoad()">Load into Route</button><button type="button" onclick="ocrDownload()">Download CSV</button></div>
+</div></div></div>
+<input type="file" id="ocrFiles" accept="image/*" multiple hidden>
+<script src="photo-stops.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 const $=s=>document.querySelector(s),esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -372,7 +399,7 @@ function renderList(){const q=norm($('#q').value),fs=$('#fs').value,fp=$('#fp').
  let h;if(flt!=="all")h=rowsOf(base);else{const main=base.filter(([s])=>s.st!=="done"),dn=base.filter(([s])=>s.st==="done");
   h=rowsOf(main)+(dn.length?`<details class="comp" ${cOpen?"open":""} ontoggle="cOpen=this.open"><summary>✔ Completed (${dn.length})</summary>${rowsOf(dn)}</details>`:"")}
  colorBar();
- $('#list').innerHTML=chip+(h||(stops().length?'<div class="empty"><p>No stops match your filters.</p></div>':'<div class="empty"><b>No stops yet</b><p>Load your route to get started.</p><div class="row"><button class="pri" onclick="loadToday()">Load today\'s stops</button><button onclick="show(\'tools\')">Add stops</button></div></div>'))}
+ $('#list').innerHTML=chip+(h||(stops().length?'<div class="empty"><p>No stops match your filters.</p></div>':'<div class="empty"><b>No stops yet</b><p>Load your route to get started.</p><div class="row"><button class="pri" onclick="loadToday()">Load today\'s stops</button><button class="pri" onclick="ocrPick()">Scan Photos</button><button onclick="show(\'tools\')">Add stops</button></div></div>'))}
 function cardR(){const el=$('#card'),s=byId(sel);if(!s){el.hidden=true;return}el.hidden=false;const lab=seqOf(s),hd=typeof lab==='number'?'#'+lab:lab;
  el.innerHTML=`<div class="chead"><div class="ctit"><b>${hd} ${esc(s.name)}</b>${s.addr||s.lat!=null?`<button class="nav" onclick="navTo('${s.id}')" aria-label="Go — open Google Maps directions" title="Open Google Maps directions">📍 Go</button>`:''}</div><button class="x" onclick="sel=null;render()">✕</button></div>
  <div class="saddr">${esc(addrOf(s))||'<i>No address</i>'}</div><div class="tags">${tags(s)}</div>${osmBox(s)}${s.why?`<div class="why">Why it matters: ${esc(s.why)}</div>`:''}${s.notes?`<div>Notes: ${esc(s.notes)}</div>`:''}
@@ -578,6 +605,143 @@ async function osmRun(manual){if(!OSMS.on){if(manual)toast('Turn on business sug
  render();if(fresh.length||(manual&&found.length))toast('Found '+found.length+' possible business'+(found.length===1?'':'es')+' — open a stop to verify.');else if(manual&&!fail)toast('No new businesses found.');
  if(osmAgain){osmAgain=false;osmSoon(1000)}}
 {let t=null;try{t=localStorage.getItem("dhl_cc_theme")}catch(e){}setTheme(t,false)}{let nh=null;try{nh=localStorage.getItem("dhl_cc_nohead")}catch(e){}setNoHead(nh==="1",false)}if(S.plan){startPt=S.plan.s||null;endPt=S.plan.e||null;$("#sIn").value=startPt?startPt.label:"";$("#eIn").value=endPt?endPt.label:""}modeUI();initMap();locInfo();osmUI();render(true);if(stops().some(s=>s.lat==null&&!s.tried))geocode();else osmSoon(4000);
+
+// ---------- photo to stops (on-phone OCR; paste and Load today's stops are unchanged) ----------
+let ocrStops=[],ocrRaw='',ocrBusy=false,ocrWorker=null,ocrWhich=0,ocrLoadP=null;
+function loadTesseract(){
+  if(window.Tesseract)return Promise.resolve(window.Tesseract);
+  if(ocrLoadP)return ocrLoadP;
+  ocrLoadP=new Promise((res,rej)=>{
+    const s=document.createElement('script');
+    s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+    s.onload=()=>window.Tesseract?res(window.Tesseract):(ocrLoadP=null,rej(new Error('OCR library failed to start')));
+    s.onerror=()=>{ocrLoadP=null;rej(new Error('offline'))};
+    document.head.appendChild(s);
+  });
+  return ocrLoadP}
+function ocrLogger(m){
+  if(!m||m.status!=='recognizing text')return;
+  const li=document.getElementById('ocrp'+ocrWhich);if(!li||li.dataset.state==='done'||li.dataset.state==='err')return;
+  li.textContent=(li.dataset.label||'Photo')+' — reading text… '+Math.round((m.progress||0)*100)+'%'}
+async function ocrEnsure(){
+  if(!window.RCCPhoto)throw new Error('photo tools missing');
+  const T=await loadTesseract();
+  if(ocrWorker)return ocrWorker;
+  const setup=RCCPhoto.OCR_SETUP;
+  ocrWorker=await T.createWorker('eng',1,{
+    workerPath:'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/worker.min.js',
+    corePath:'https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.1',
+    langPath:'https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng/4.0.0_best_int',
+    workerBlobURL:true,gzip:true,logger:ocrLogger});
+  await ocrWorker.setParameters({tessedit_pageseg_mode:String(setup.psm),user_defined_dpi:String(setup.dpi),preserve_interword_spaces:String(setup.preserveSpaces)});
+  return ocrWorker}
+function ocrOpen(){const m=$('#ocrModal');if(!m)return;m.hidden=false;document.body.style.overflow='hidden'}
+function ocrClose(){if(ocrBusy)return toast('Still reading photos…');const m=$('#ocrModal');if(m)m.hidden=true;document.body.style.overflow=''}
+function ocrPick(){
+  if(!window.RCCPhoto)return toast("Photo tools failed to load. Use Load today's stops or paste.");
+  if(ocrBusy)return toast('Still reading photos…');
+  const inp=$('#ocrFiles');if(!inp)return;inp.value='';inp.click()}
+function ocrProg(i,label,status,state){
+  let li=document.getElementById('ocrp'+i);
+  if(!li){li=document.createElement('li');li.id='ocrp'+i;$('#ocrProg').appendChild(li)}
+  li.dataset.label=label;li.dataset.state=state||'';li.className=state||'';li.textContent=label+' — '+status}
+function fileToImage(file){return new Promise((res,rej)=>{
+  const url=URL.createObjectURL(file),img=new Image();
+  img.onload=()=>{URL.revokeObjectURL(url);
+    let w=img.naturalWidth||img.width,h=img.naturalHeight||img.height;if(!w||!h)return rej(new Error('empty'));
+    if(Math.max(w,h)>2400){const s=2400/Math.max(w,h);w=Math.round(w*s);h=Math.round(h*s)}
+    const c=document.createElement('canvas');c.width=w;c.height=h;
+    const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(img,0,0,w,h);
+    try{res(ctx.getImageData(0,0,w,h))}catch(e){rej(e)}};
+  img.onerror=()=>{URL.revokeObjectURL(url);rej(new Error('unreadable'))};
+  img.src=url})}
+function prepCanvas(im){
+  const prep=RCCPhoto.preprocessRGBA(im.data,im.width,im.height);
+  const c=document.createElement('canvas');c.width=prep.w;c.height=prep.h;
+  c.getContext('2d').putImageData(new ImageData(prep.data,prep.w,prep.h),0,0);return c}
+async function ocrRun(files){
+  if(ocrBusy)return toast('Still reading photos…');
+  if(!window.RCCPhoto)return toast("Photo tools failed to load. Use Load today's stops or paste.");
+  const list=[...files].filter(f=>/^image\//.test(f.type)||/\.(jpe?g|png|gif|webp|heic|heif|bmp)$/i.test(f.name||''));
+  if(!list.length)return toast('Choose a photo of the scanner screen.');
+  const batch=list.slice(0,20);
+  ocrBusy=true;ocrOpen();
+  $('#ocrReview').hidden=true;$('#ocrProg').innerHTML='';
+  $('#ocrLead').textContent=batch.length<list.length?'Reading the first 20 photos on this phone…':'Reading photos on this phone…';
+  const chunks=[];
+  try{
+    const worker=await ocrEnsure();
+    for(let i=0;i<batch.length;i++){
+      const f=batch[i],label=f.name||('Photo '+(i+1));
+      ocrWhich=i;ocrProg(i,label,'preparing the picture…','');
+      try{
+        const im=await fileToImage(f);
+        ocrProg(i,label,'reading text…','');
+        const out=await worker.recognize(prepCanvas(im),{},{text:true});
+        const text=(out&&out.data&&out.data.text)||'',conf=out&&out.data?out.data.confidence:null;
+        chunks.push('--- photo: '+label+' ---\n'+text.trim());
+        ocrProg(i,label,'done'+(conf!=null?' · '+Math.round(conf)+'% confidence':''),'done');
+      }catch(err){
+        chunks.push('--- photo: '+label+' ---\n');
+        ocrProg(i,label,'could not read this photo','err');
+      }
+    }
+  }catch(e){
+    ocrBusy=false;
+    try{if(ocrWorker){await ocrWorker.terminate()} }catch(err){}
+    ocrWorker=null;
+    $('#ocrLead').textContent="Could not start OCR. Check your connection, or use Load today's stops / paste. Those still work.";
+    return}
+  ocrBusy=false;
+  ocrRaw=chunks.join('\n\n');
+  ocrStops=RCCPhoto.parsePhotoStops(ocrRaw);
+  $('#ocrRaw').textContent=ocrRaw;
+  $('#ocrReview').hidden=false;
+  ocrRenderRows();
+  $('#ocrLead').textContent='Review every stop. Load into Route uses the same address check as paste. Nothing is added until you tap it.'}
+function ocrFlagHtml(s){return (s.flags||[]).map(f=>`<span class="t ${f==='Duplicate address'?'d':'c'}">${esc(f)}</span>`).join('')}
+function ocrRenderRows(){
+  if(!window.RCCPhoto)return;
+  RCCPhoto.applyFlags(ocrStops);
+  const n=ocrStops.length,bad=ocrStops.filter(s=>s.flags&&s.flags.length).length;
+  $('#ocrSum').textContent=n?(n+' stop'+(n===1?'':'s')+(bad?' · '+bad+' '+(bad===1?'needs':'need')+' a look before you load':'')):'No stops found. Check the raw text or tap Add stop.';
+  $('#ocrRows').innerHTML=ocrStops.map((s,i)=>`<div class="ocrrow${s.flags.length?' bad':''}" data-i="${i}"><div class="ocrflags">${ocrFlagHtml(s)}</div>
+    <label>Name<input data-i="${i}" data-f="name" value="${esc(s.name)}" oninput="ocrEdit(this)" autocomplete="off"></label>
+    <label>Address<input data-i="${i}" data-f="addr" value="${esc(s.addr)}" oninput="ocrEdit(this)" autocomplete="off"></label>
+    <div class="row"><label>City<input data-i="${i}" data-f="city" value="${esc(s.city)}" oninput="ocrEdit(this)" autocomplete="off"></label>
+    <label>ZIP<input data-i="${i}" data-f="zip" value="${esc(s.zip)}" oninput="ocrEdit(this)" inputmode="numeric" autocomplete="off"></label></div>
+    <label>Notes<input data-i="${i}" data-f="notes" value="${esc(s.notes)}" oninput="ocrEdit(this)" autocomplete="off"></label>
+    <button type="button" class="rm" onclick="ocrDel(${i})">Remove</button></div>`).join('')}
+function ocrEdit(el){
+  const i=+el.dataset.i,s=ocrStops[i];if(!s)return;
+  s[el.dataset.f]=el.value;s.unparsed=false;RCCPhoto.applyFlags(ocrStops);
+  const row=el.closest('.ocrrow');row.classList.toggle('bad',s.flags.length>0);
+  row.querySelector('.ocrflags').innerHTML=ocrFlagHtml(s);
+  const bad=ocrStops.filter(x=>x.flags&&x.flags.length).length;
+  $('#ocrSum').textContent=ocrStops.length+' stop'+(ocrStops.length===1?'':'s')+(bad?' · '+bad+' '+(bad===1?'needs':'need')+' a look before you load':'')}
+function ocrDel(i){ocrStops.splice(i,1);ocrRenderRows()}
+function ocrAdd(){ocrStops.push({name:'',addr:'',city:'',zip:'',notes:'',cutoff:'',unparsed:false,flags:['Missing name','Missing address','Missing city','Missing ZIP']});ocrRenderRows();
+  const ins=$('#ocrRows').querySelectorAll('input');if(ins.length)ins[ins.length-5].focus()}
+function ocrCollect(){
+  document.querySelectorAll('#ocrRows .ocrrow').forEach(row=>{
+    const i=+row.dataset.i;if(!ocrStops[i])return;
+    row.querySelectorAll('input').forEach(inp=>{ocrStops[i][inp.dataset.f]=inp.value})});
+  return ocrStops.map(s=>({name:String(s.name||'').trim(),addr:String(s.addr||'').trim(),city:String(s.city||'').trim(),zip:String(s.zip||'').trim(),notes:String(s.notes||'').trim(),cutoff:'',lat:'',lng:''})).filter(s=>s.name||s.addr||s.city||s.zip||s.notes)}
+function ocrDownload(){
+  const rows=ocrCollect();if(!rows.length)return toast('Nothing to download');
+  dl('photo-stops-'+S.day+'.csv',RCCPhoto.stopsToCsv(rows),'text/csv');toast('CSV downloaded')}
+function ocrLoad(){
+  const rows=ocrCollect().filter(r=>r.name||r.addr);
+  if(!rows.length)return toast('Add at least one stop with a name or address.');
+  RCCPhoto.applyFlags(ocrStops);
+  const flagged=ocrStops.filter(s=>(s.flags||[]).length&&(s.name||s.addr||s.city||s.zip)).length;
+  const noun=rows.length===1?'stop':'stops';
+  if(stops().length){if(!confirm((flagged?flagged+' still need a look. ':'')+'Replace current stops with '+rows.length+' '+noun+' from photos?'))return}
+  else if(flagged&&!confirm(flagged+' still need a look. Load '+rows.length+' '+noun+' anyway?'))return;
+  ocrClose();
+  addRows(rows.map(r=>({name:r.name,addr:r.addr,city:r.city,zip:r.zip,notes:r.notes,cutoff:'',lat:'',lng:''})),{replace:!!stops().length});
+  show('stops')}
+const ocrInp=$('#ocrFiles');if(ocrInp)ocrInp.onchange=()=>{const fs=[...(ocrInp.files||[])];ocrInp.value='';if(fs.length)ocrRun(fs)};
 
 // Press feedback. :active is unreliable on touch (especially inside a scroller), so a pointer class drives the same scale/brightness.
 let pressEl=null;

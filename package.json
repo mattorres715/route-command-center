@@ -1,0 +1,11 @@
+{
+  "private": true,
+  "scripts": {
+    "test": "node tests/parser.test.js && node tests/syntax.test.js && node tests/ocr-accuracy.test.js",
+    "bench-ocr": "node tests/bench-ocr.js"
+  },
+  "devDependencies": {
+    "pngjs": "^7.0.0",
+    "tesseract.js": "^5.1.1"
+  }
+}
