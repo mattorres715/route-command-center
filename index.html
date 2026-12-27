@@ -92,6 +92,10 @@ section.box h2{font-size:17px;margin:0;font-weight:600}small{color:var(--mut)}la
 .ocrprog li{color:var(--mut)}.ocrprog li.done{color:var(--g)}.ocrprog li.err{color:var(--r)}
 #ocrRaw{white-space:pre-wrap;background:var(--bg);border-radius:12px;padding:10px;max-height:220px;overflow:auto;font:13px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 .ocrnote{background:#fef7e0;color:#5f4300;padding:8px 12px;border-radius:12px}body.dark .ocrnote{background:#3a3210;color:#ffe9a0}
+.ocrbanner{background:#e8f0fe;color:#174ea6;padding:10px 12px;border-radius:12px;display:grid;gap:8px}body.dark .ocrbanner{background:#16243b;color:#aecbfa}
+.ocrbanner[hidden]{display:none}
+#geminiStat{font-weight:700}#geminiStat.ok{color:var(--g)}#geminiStat.no{color:var(--mut)}
+
 </style></head>
 <body data-tab="map">
 <header><h1>Route Command Center</h1><button id="theme" class="hic" onclick="toggleDark()" aria-label="Theme">🌗</button><button id="rfr" class="hic" onclick="appRefresh()" aria-label="Refresh the app" title="Refresh the app">↻</button><button id="hbtn" class="hic" onclick="toggleHead()" aria-label="Hide the top section" title="Hide the top section">⌃</button><i class="hbr"></i>
@@ -103,7 +107,7 @@ section.box h2{font-size:17px;margin:0;font-weight:600}small{color:var(--mut)}la
 <div id="side">
 <div id="stops">
 <div class="row"><button class="pri" onclick="loadToday()">Load today's stops</button><button class="pri" onclick="ocrPick()">Scan Photos</button></div>
-<small>Scan Photos reads a picture of the scanner screen on this phone. Load today's stops is unchanged.</small>
+<small>Scan Photos reads a picture of the scanner screen. With a Gemini key in Tools it uses AI; otherwise it can still read text on this phone. Load today's stops is unchanged.</small>
 <div class="grid" id="stats"></div><div class="bar"><i id="barfill"></i></div><div id="etac" class="etac" hidden></div>
 <div class="row"><button class="pri" onclick="goNext()">▶ Next stop</button><button class="warn" onclick="optimize()">⚡ Optimize route</button></div>
 <div class="filters"><input id="q" placeholder="Search name, address, notes" oninput="renderList()">
@@ -112,10 +116,16 @@ section.box h2{font-size:17px;margin:0;font-weight:600}small{color:var(--mut)}la
 <select id="fn" onchange="renderList()"></select></div>
 <div id="colorbar"></div><div id="list"></div></div>
 <div id="tools">
+<section class="box" id="geminiBox"><h2>AI Photo Scanner (Gemini)</h2>
+<label>Google AI Studio API key<input id="geminiKey" type="password" autocomplete="off" spellcheck="false" placeholder="Paste your free Gemini key"></label>
+<div class="row"><button class="pri" type="button" onclick="saveGeminiKey()">Save key</button><button type="button" onclick="testGeminiKey()">Test key</button><button type="button" onclick="clearGeminiKey()">Clear</button></div>
+<small id="geminiStat" class="no">No key saved</small>
+<small>Google AI Studio's free tier easily covers daily scanner photos. The key stays only on this phone. <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Get a free key</a>.</small>
+<small>The key is never included in backups or CSV exports.</small></section>
 <section class="box"><h2>Add stops</h2>
 <div class="row"><button class="pri" onclick="loadToday()">Load today's stops</button><button class="pri" onclick="ocrPick()">Scan Photos</button></div>
 <small>Loads the published list for today. If this day already has stops, you'll be asked before they are replaced.</small>
-<small>Scan Photos: choose one or more pictures of the scanner screen (camera or library). Text is read on this phone. You review every stop before it is added. Paste and Load today's stops still work the same.</small>
+<small>Scan Photos: choose one or more pictures of the scanner screen (camera or library). If a Gemini key is saved, AI reads the photos; otherwise you can still use offline OCR. You review every stop before it is added. Paste and Load today's stops still work the same.</small>
 <small>Or add them yourself, one stop per line: Name, Street, City, ZIP, Notes, Closes, Lat, Lng (last three optional). A header row also works, and may include an optional color column (red, orange, yellow, green, blue or purple).</small>
 <textarea id="paste" rows="6" placeholder="Acme Dental, 120 Main St, Phoenix, 85004, back door"></textarea>
 <div class="row"><button class="pri" onclick="addFromBox()">Add stops</button><button onclick="$('#fileStops').click()">Load CSV file</button></div>
@@ -162,6 +172,10 @@ section.box h2{font-size:17px;margin:0;font-weight:600}small{color:var(--mut)}la
 <div class="ocrpanel" role="dialog" aria-modal="true" aria-labelledby="ocrTitle">
 <div class="chead"><b id="ocrTitle">Photo to Stops</b><button type="button" class="x" onclick="ocrClose()" aria-label="Close">✕</button></div>
 <small id="ocrLead">Photos stay on this phone. Check every stop, then load them into the route.</small>
+<div class="ocrbanner" id="ocrKeyBanner" hidden>
+<div>AI scanning needs a free Gemini key in Tools. The key stays only on this phone.</div>
+<div class="row"><button type="button" class="pri" onclick="ocrJumpToKey()">Add Gemini key in Tools</button><button type="button" onclick="ocrUseOffline()">Use offline OCR anyway</button></div>
+</div>
 <ul class="ocrprog" id="ocrProg"></ul>
 <div id="ocrReview" hidden>
 <div class="ocrnote" id="ocrSum"></div>
@@ -172,6 +186,7 @@ section.box h2{font-size:17px;margin:0;font-weight:600}small{color:var(--mut)}la
 </div></div></div>
 <input type="file" id="ocrFiles" accept="image/*" multiple hidden>
 <script src="photo-stops.js"></script>
+<script src="county-geo.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 const $=s=>document.querySelector(s),esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -196,7 +211,7 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('
 function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,3500)}
 function snap(){hist.push(JSON.stringify(stops()));if(hist.length>40)hist.shift()}
 function undo(){if(!hist.length)return toast('Nothing to undo');D().stops=JSON.parse(hist.pop());save();render();toast('Undone')}
-function show(t){document.body.dataset.tab=t;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));setTimeout(()=>map&&map.invalidateSize(),60);if(t==='tools'){dbList();colorLabelsUI()}}
+function show(t){document.body.dataset.tab=t;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));setTimeout(()=>map&&map.invalidateSize(),60);if(t==='tools'){dbList();colorLabelsUI();geminiUI()}}
 document.querySelectorAll('nav button[data-t]').forEach(b=>b.onclick=()=>show(b.dataset.t));
 function normT(x){const m=String(x||'').trim().toLowerCase().match(/^(\d{1,2})(?::(\d{2}))?\s*(am|pm)?$/);if(!m)return'';let h=+m[1];if(m[3]==='pm'&&h<12)h+=12;if(m[3]==='am'&&h===12)h=0;return h>23?'':String(h).padStart(2,'0')+':'+(m[2]||'00')}
 const mins=t=>{const [h,m]=t.split(':');return +h*60+ +m},f12=m=>{m=Math.round(m);const h=Math.floor(m/60)%24;return (h%12||12)+':'+String(m%60).padStart(2,'0')+(h<12?' AM':' PM')},late=s=>open(s)&&s.cutoff&&s.eta!=null&&s.eta>mins(s.cutoff);
@@ -239,8 +254,11 @@ function addRows(rows,opt){snap();if(opt&&opt.replace){D().stops=[];sel=null;rou
  markDups();save();render();if(!(opt&&opt.today))toast(`${known+fresh} stops added: ${known} recognized, ${fresh} new. Looking up addresses…`);geocode();return known+fresh}
 const TODAY_CSV='https://raw.githubusercontent.com/mattorres715/route-command-center/main/stops/today.csv';
 let todayBusy=false;
+async function fetchTodayStopsText(){const bust='?t='+Date.now();
+ try{const r=await fetch(TODAY_CSV+bust,{cache:'no-store'});if(!r.ok)throw new Error('http '+r.status);return await r.text()}
+ catch(e){const r=await fetch('./stops/today.csv'+bust,{cache:'no-store'});if(!r.ok)throw new Error('http '+r.status);return await r.text()}}
 async function loadToday(){if(todayBusy)return;todayBusy=true;try{
- let text;try{const r=await fetch(TODAY_CSV+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('http '+r.status);text=await r.text()}catch(e){toast("Couldn't load today's stops (offline or no connection). Current stops kept.");return}
+ let text;try{text=await fetchTodayStopsText()}catch(e){toast("Couldn't load today's stops (offline or no connection). Current stops kept.");return}
  text=String(text||'').replace(/^\uFEFF/,'').trim();const hdr=(text.split(/\r?\n/,1)[0]||'').toLowerCase();
  const rows=(/\b(name|business)\b/.test(hdr)&&/\b(address|street|addr)\b/.test(hdr))?parseStops(text).filter(r=>r&&(r.name||r.addr)):[];
  if(!rows.length){toast("Today's stop file is empty or invalid. Current stops kept.");return}
@@ -269,20 +287,12 @@ function census(q){return new Promise(res=>{const cb="cb"+Math.random().toString
  sc.src="https://geocoding.geo.census.gov/geocoder/locations/onelineaddress?benchmark=Public_AR_Current&format=jsonp&callback="+cb+"&address="+encodeURIComponent(q);document.head.appendChild(sc)})}
 async function nomSearch(q,bounded){const j=await(await fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=3&addressdetails=1&viewbox=-116.75,33.98,-116.0,33.5"+(bounded?"&bounded=1":"")+"&q="+encodeURIComponent(q))).json();await sleep(1100);return j}
 // Riverside County address points (free public county GIS, no key). Gives the county's own point for an exact house number on a named street.
-const CNTY="https://gis.countyofriverside.us/arcgis_Mapping/rest/services/OpenData/Transportation/MapServer/3/query",SUFX={drive:"DR",dr:"DR",lane:"LN",ln:"LN",street:"ST",st:"ST",avenue:"AVE",ave:"AVE",av:"AVE",place:"PL",pl:"PL",court:"CT",ct:"CT",terrace:"TER",ter:"TER",road:"RD",rd:"RD",way:"WAY",circle:"CIR",cir:"CIR",boulevard:"BLVD",blvd:"BLVD",trail:"TRL",trl:"TRL",parkway:"PKWY",pkwy:"PKWY"},DIRX={east:"E",west:"W",north:"N",south:"S",e:"E",w:"W",n:"N",s:"S"};
-async function county(s){try{const m=cleanA(s.addr).replace(/^(\d+)-(\d+)\b/,"$1$2").match(/^(\d{1,6})\s+(.+)$/);if(!m)return null;let w=m[2].replace(/[.,]/g,"").split(" "),dir="",suf="";
- if(w.length>1&&DIRX[w[0].toLowerCase()]){dir=DIRX[w[0].toLowerCase()];w=w.slice(1)}
- if(w.length>1&&SUFX[w[w.length-1].toLowerCase()]){suf=SUFX[w[w.length-1].toLowerCase()];w=w.slice(0,-1)}
- const core=w.join(" ").toUpperCase().replace(/'/g,"''"),hw=core.match(/^HIGHWAY (\d+)$/);if(!/[A-Z0-9]/.test(core))return null;
- const where="HOUSE_NUMBER="+(+m[1])+" AND "+(hw?"(STREET_NAME LIKE 'HIGHWAY "+hw[1]+"%' OR STREET_NAME LIKE 'HWY "+hw[1]+"%')":"STREET_NAME LIKE '"+core+"%'");
+const SUFX={drive:"DR",dr:"DR",lane:"LN",ln:"LN",street:"ST",st:"ST",avenue:"AVE",ave:"AVE",av:"AVE",place:"PL",pl:"PL",court:"CT",ct:"CT",terrace:"TER",ter:"TER",road:"RD",rd:"RD",way:"WAY",circle:"CIR",cir:"CIR",boulevard:"BLVD",blvd:"BLVD",trail:"TRL",trl:"TRL",parkway:"PKWY",pkwy:"PKWY"},DIRX={east:"E",west:"W",north:"N",south:"S",e:"E",w:"W",n:"N",s:"S"};
+async function county(s){try{if(!window.RCCCounty)return null;const parsed=RCCCounty.parseStop(s);if(!parsed)return null;
  const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),9000);
- const r=await fetch(CNTY+"?"+new URLSearchParams({where,outFields:"DIR,STREET_NAME,STREET_TYPE,CITY,ZIP,ADDRESS,ADDRESS_TYPE",returnGeometry:"true",outSR:"4326",f:"json",resultRecordCount:"50"}),{signal:ac.signal});clearTimeout(tm);
- const j=await r.json();let f=(j.features||[]).filter(x=>x.geometry&&isFinite(x.geometry.x)&&isFinite(x.geometry.y)&&!["8","9"].includes(String(x.attributes.ADDRESS_TYPE)));
- f=f.filter(x=>zip5(x.attributes.ZIP)===zip5(s.zip)||(s.city&&cityOk(s.city,[x.attributes.CITY||""])));if(!f.length)return null;
- const pref=(arr,fn)=>{const k=arr.filter(fn);return k.length?k:arr};if(suf)f=pref(f,x=>(x.attributes.STREET_TYPE||"").trim()===suf);if(dir)f=pref(f,x=>(x.attributes.DIR||"").trim()===dir);
- const nm=f.map(x=>norm(x.attributes.ADDRESS).replace(/\bhwy\b/,"highway"));if(new Set(nm).size>1)return null; // two different streets matched: don't guess
- const med=a=>[...a].sort((x,y)=>x-y)[a.length>>1],c={lat:med(f.map(x=>x.geometry.y)),lng:med(f.map(x=>x.geometry.x))},spread=Math.max(...f.map(x=>hav(c,{lat:x.geometry.y,lng:x.geometry.x})*1000)),a=f[0].attributes;
- return {lat:c.lat,lng:c.lng,n:f.length,spread,zip:zip5(a.ZIP),m:"County: "+[a.ADDRESS,a.CITY,a.ZIP].filter(Boolean).join(", ")}}catch(e){return null}}
+ const r=await fetch(RCCCounty.queryUrl(parsed),{signal:ac.signal});clearTimeout(tm);
+ if(!r.ok)return null;const j=await r.json();
+ return RCCCounty.pickCountyMatch(s,j.features||[])}catch(e){return null}}
 async function geoOne(s){s.warn="";s.src="";s.match="";{const Lm=locGet(s);if(Lm){useLoc(s,Lm);return true}}let nom=null,soft=null;const vars=addrVars(s),hn=(cleanA(s.addr).replace(/^(\d+)-(\d+)\b/,"$1$2").match(/^(\d+)\s/)||[])[1]||"",dist=(a,b)=>hav(a,b)*1000,fm=d=>d>=1000?(d/1000).toFixed(1)+" km":Math.round(d)+" m";
  // An OpenStreetMap hit is the exact house only if its house number matches. "est" = Nominatim built it from US Census street ranges (TIGER) or an interpolation line: an estimate, not a second independent source.
  const ev=(j,exact)=>{for(const r of j){const a=r.address||{};if(!a.road)continue;const cs=[a.city,a.town,a.village,a.hamlet,a.suburb,a.municipality].filter(Boolean),jd=judge(s,(a.postcode||"").slice(0,5),cs);if(!jd)continue;const hok=!!a.house_number&&(!hn||String(a.house_number).split(/[;,]/).some(x=>x.replace(/\D/g,"")===hn));const it={lat:+r.lat,lng:+r.lon,jd,ex:!!(exact&&hok),est:r.category==="place"&&r.type==="house"&&r.osm_type!=="node",zip:(a.postcode||"").slice(0,5),m:(r.display_name||"").split(",").slice(0,4).join(",")};if(it.ex&&(jd===2||cs.length))return it;if(!soft)soft=it}return null};
@@ -604,7 +614,7 @@ async function osmRun(manual){if(!OSMS.on){if(manual)toast('Turn on business sug
  const found=stops().filter(s=>osmSug(s)),fresh=found.filter(s=>!before.has(s.id));if(!fail)osmInfo(todo.length||manual?'Checked. '+found.length+' possible business'+(found.length===1?'':'es')+' waiting for you to verify.':'');
  render();if(fresh.length||(manual&&found.length))toast('Found '+found.length+' possible business'+(found.length===1?'':'es')+' — open a stop to verify.');else if(manual&&!fail)toast('No new businesses found.');
  if(osmAgain){osmAgain=false;osmSoon(1000)}}
-{let t=null;try{t=localStorage.getItem("dhl_cc_theme")}catch(e){}setTheme(t,false)}{let nh=null;try{nh=localStorage.getItem("dhl_cc_nohead")}catch(e){}setNoHead(nh==="1",false)}if(S.plan){startPt=S.plan.s||null;endPt=S.plan.e||null;$("#sIn").value=startPt?startPt.label:"";$("#eIn").value=endPt?endPt.label:""}modeUI();initMap();locInfo();osmUI();render(true);if(stops().some(s=>s.lat==null&&!s.tried))geocode();else osmSoon(4000);
+{let t=null;try{t=localStorage.getItem("dhl_cc_theme")}catch(e){}setTheme(t,false)}{let nh=null;try{nh=localStorage.getItem("dhl_cc_nohead")}catch(e){}setNoHead(nh==="1",false)}if(S.plan){startPt=S.plan.s||null;endPt=S.plan.e||null;$("#sIn").value=startPt?startPt.label:"";$("#eIn").value=endPt?endPt.label:""}modeUI();initMap();locInfo();osmUI();geminiUI();render(true);if(stops().some(s=>s.lat==null&&!s.tried))geocode();else osmSoon(4000);
 
 // ---------- photo to stops (on-phone OCR; paste and Load today's stops are unchanged) ----------
 let ocrStops=[],ocrRaw='',ocrBusy=false,ocrWorker=null,ocrWhich=0,ocrLoadP=null;
@@ -635,11 +645,43 @@ async function ocrEnsure(){
     workerBlobURL:true,gzip:true,logger:ocrLogger});
   await ocrWorker.setParameters({tessedit_pageseg_mode:String(setup.psm),user_defined_dpi:String(setup.dpi),preserve_interword_spaces:String(setup.preserveSpaces)});
   return ocrWorker}
+const GEMINI_STORE='dhl_cc_gemini_key';
+let ocrForceOffline=false,ocrPendingGemini=false;
+function geminiKey(){try{return String(localStorage.getItem(GEMINI_STORE)||'').trim()}catch(e){return''}}
+function geminiUI(){const el=$('#geminiStat'),inp=$('#geminiKey'),on=!!geminiKey();
+  if(el){el.textContent=on?'AI ready':'No key saved';el.className=on?'ok':'no'}
+  if(inp&&!inp.value)inp.placeholder=on?'Key saved on this phone':'Paste your free Gemini key'}
+function saveGeminiKey(){const inp=$('#geminiKey'),v=String(inp&&inp.value||'').trim();
+  if(!v)return toast('Paste a Gemini key first.');
+  try{localStorage.setItem(GEMINI_STORE,v)}catch(e){return toast('Could not save the key on this phone.')}
+  if(inp)inp.value='';geminiUI();toast('Gemini key saved on this phone.')}
+function clearGeminiKey(){try{localStorage.removeItem(GEMINI_STORE)}catch(e){}
+  const inp=$('#geminiKey');if(inp)inp.value='';geminiUI();toast('Gemini key cleared.')}
+async function testGeminiKey(){const typed=String(($('#geminiKey')&&$('#geminiKey').value)||'').trim(),key=typed||geminiKey();
+  if(!key)return toast('Paste or save a Gemini key first.');
+  if(!window.RCCPhoto)return toast('Photo tools failed to load.');
+  toast('Testing Gemini key…');
+  try{const out=await geminiGenerate(key,{contents:[{role:'user',parts:[{text:'Reply with the word ok'}]}],generationConfig:{temperature:0}});
+    toast(out.ok?'Gemini key works. AI scanning is ready.':(out.error||'Gemini key test failed.'))}
+  catch(e){toast(navigator.onLine===false?'You appear to be offline. Connect and test again.':'Could not reach Google to test the key.')}}
 function ocrOpen(){const m=$('#ocrModal');if(!m)return;m.hidden=false;document.body.style.overflow='hidden'}
-function ocrClose(){if(ocrBusy)return toast('Still reading photos…');const m=$('#ocrModal');if(m)m.hidden=true;document.body.style.overflow=''}
+function ocrClose(){if(ocrBusy)return toast('Still reading photos…');const m=$('#ocrModal');if(m)m.hidden=true;document.body.style.overflow='';
+  const b=$('#ocrKeyBanner');if(b)b.hidden=true;ocrPendingGemini=false}
+function ocrJumpToKey(){ocrClose();show('tools');const box=$('#geminiBox'),inp=$('#geminiKey');
+  if(box)box.scrollIntoView({behavior:'smooth',block:'start'});if(inp)setTimeout(()=>inp.focus(),200)}
+function ocrUseOffline(){ocrForceOffline=true;ocrPendingGemini=false;const b=$('#ocrKeyBanner');if(b)b.hidden=true;
+  $('#ocrLead').textContent='Choose one or more photos of the scanner screen. Offline OCR reads the text on this phone.';
+  const inp=$('#ocrFiles');if(!inp)return;inp.value='';inp.click()}
 function ocrPick(){
   if(!window.RCCPhoto)return toast("Photo tools failed to load. Use Load today's stops or paste.");
   if(ocrBusy)return toast('Still reading photos…');
+  ocrForceOffline=false;
+  if(!geminiKey()){
+    ocrOpen();ocrPendingGemini=true;
+    $('#ocrReview').hidden=true;$('#ocrProg').innerHTML='';
+    const b=$('#ocrKeyBanner');if(b)b.hidden=false;
+    $('#ocrLead').textContent='AI scanning needs a free Gemini key in Tools. You can still use offline OCR.';
+    return}
   const inp=$('#ocrFiles');if(!inp)return;inp.value='';inp.click()}
 function ocrProg(i,label,status,state){
   let li=document.getElementById('ocrp'+i);
@@ -659,13 +701,98 @@ function prepCanvas(im){
   const prep=RCCPhoto.preprocessRGBA(im.data,im.width,im.height);
   const c=document.createElement('canvas');c.width=prep.w;c.height=prep.h;
   c.getContext('2d').putImageData(new ImageData(prep.data,prep.w,prep.h),0,0);return c}
-async function ocrRun(files){
+function fileToJpegB64(file){return new Promise((res,rej)=>{
+  const url=URL.createObjectURL(file),img=new Image();
+  img.onload=()=>{URL.revokeObjectURL(url);
+    let w=img.naturalWidth||img.width,h=img.naturalHeight||img.height;if(!w||!h)return rej(new Error('empty'));
+    const max=1600;if(Math.max(w,h)>max){const s=max/Math.max(w,h);w=Math.round(w*s);h=Math.round(h*s)}
+    const c=document.createElement('canvas');c.width=w;c.height=h;
+    c.getContext('2d').drawImage(img,0,0,w,h);
+    try{const data=c.toDataURL('image/jpeg',0.85);res({b64:data.split(',')[1],mime:'image/jpeg'})}catch(e){rej(e)}};
+  img.onerror=()=>{URL.revokeObjectURL(url);rej(new Error('unreadable'))};
+  img.src=url})}
+async function geminiGenerate(key,body){
+  const models=(window.RCCPhoto&&RCCPhoto.GEMINI_MODELS)||['gemini-2.5-flash','gemini-2.0-flash','gemini-3.5-flash-lite'];
+  let last={ok:false,status:0,error:'Gemini did not answer.'};
+  for(let i=0;i<models.length;i++){
+    const model=models[i];
+    let retried=false;
+    while(true){
+      let r,txt='';
+      try{r=await fetch(RCCPhoto.geminiEndpoint(model,key),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+        txt=await r.text()}
+      catch(e){return {ok:false,status:0,error:RCCPhoto.geminiErrorMessage(0,'')}}
+      if(r.ok){
+        let j=null;try{j=JSON.parse(txt)}catch(e){}
+        return {ok:true,status:r.status,json:j,text:txt,model:model}}
+      last={ok:false,status:r.status,error:RCCPhoto.geminiErrorMessage(r.status,txt),body:txt,model:model};
+      if(r.status===429&&!retried){retried=true;await sleep(2500);continue}
+      if(RCCPhoto.isGeminiModelMissing(r.status,txt)&&i<models.length-1)break;
+      return last}
+  }
+  return last}
+async function geminiReadPhoto(file){
+  const key=geminiKey();if(!key)throw new Error('No Gemini key saved.');
+  const img=await fileToJpegB64(file);
+  const out=await geminiGenerate(key,RCCPhoto.geminiRequestBody(img.b64,img.mime));
+  if(!out.ok){const err=new Error(out.error||'Gemini failed');err.status=out.status;throw err}
+  const parts=((((out.json||{}).candidates||[])[0]||{}).content||{}).parts||[];
+  const text=parts.map(p=>p&&p.text?p.text:'').join('\n')||'';
+  return {stops:RCCPhoto.parseGeminiPayload(out.json||text),raw:text}}
+async function ocrRunGemini(files){
   if(ocrBusy)return toast('Still reading photos…');
   if(!window.RCCPhoto)return toast("Photo tools failed to load. Use Load today's stops or paste.");
   const list=[...files].filter(f=>/^image\//.test(f.type)||/\.(jpe?g|png|gif|webp|heic|heif|bmp)$/i.test(f.name||''));
   if(!list.length)return toast('Choose a photo of the scanner screen.');
   const batch=list.slice(0,20);
   ocrBusy=true;ocrOpen();
+  const ban=$('#ocrKeyBanner');if(ban)ban.hidden=true;
+  $('#ocrReview').hidden=true;$('#ocrProg').innerHTML='';
+  $('#ocrLead').textContent=batch.length<list.length?'Reading the first 20 photos with AI…':'Reading photos with AI…';
+  const chunks=[],all=[];
+  try{
+    for(let i=0;i<batch.length;i++){
+      const f=batch[i],label=f.name||('Photo '+(i+1));
+      ocrProg(i,label,'reading with AI…','');
+      try{
+        const got=await geminiReadPhoto(f);
+        all.push.apply(all,got.stops||[]);
+        chunks.push('--- photo: '+label+' ---\n'+(got.raw||JSON.stringify(got.stops||[],null,1)));
+        ocrProg(i,label,'done · '+(got.stops||[]).length+' stop'+((got.stops||[]).length===1?'':'s')+' found','done');
+      }catch(err){
+        chunks.push('--- photo: '+label+' ---\n');
+        ocrProg(i,label,err&&err.message?err.message:'could not read this photo','err');
+        if(err&&(err.status===400||err.status===403||err.status===429||!err.status)){
+          ocrBusy=false;
+          ocrRaw=chunks.join('\n\n');
+          $('#ocrRaw').textContent=ocrRaw;
+          $('#ocrLead').textContent='AI scanning stopped. Fix the issue below, then try again. Load today\'s stops and paste still work.';
+          return}
+      }
+      if(i<batch.length-1)await sleep(400);
+    }
+  }catch(e){
+    ocrBusy=false;
+    $('#ocrLead').textContent=navigator.onLine===false?'You appear to be offline. Connect and scan again, or use offline OCR.':'Could not finish AI scanning. Try again, or use Load today\'s stops / paste.';
+    return}
+  ocrBusy=false;
+  ocrRaw=chunks.join('\n\n');
+  const deduped=RCCPhoto.dedupePhotoStops(all);
+  ocrStops=deduped.stops;
+  $('#ocrRaw').textContent=ocrRaw;
+  $('#ocrReview').hidden=false;
+  ocrRenderRows();
+  $('#ocrLead').textContent='Review every stop. Load into Route uses the same address check as paste. Nothing is added until you tap it.'
+    +(deduped.merged?' Overlapping duplicates across photos were merged ('+deduped.merged+').':'')}
+async function ocrRun(files){
+  if(ocrBusy)return toast('Still reading photos…');
+  if(!window.RCCPhoto)return toast("Photo tools failed to load. Use Load today's stops or paste.");
+  if(geminiKey()&&!ocrForceOffline)return ocrRunGemini(files);
+  const list=[...files].filter(f=>/^image\//.test(f.type)||/\.(jpe?g|png|gif|webp|heic|heif|bmp)$/i.test(f.name||''));
+  if(!list.length)return toast('Choose a photo of the scanner screen.');
+  const batch=list.slice(0,20);
+  ocrBusy=true;ocrOpen();
+  const ban=$('#ocrKeyBanner');if(ban)ban.hidden=true;
   $('#ocrReview').hidden=true;$('#ocrProg').innerHTML='';
   $('#ocrLead').textContent=batch.length<list.length?'Reading the first 20 photos on this phone…':'Reading photos on this phone…';
   const chunks=[];
@@ -742,6 +869,7 @@ function ocrLoad(){
   addRows(rows.map(r=>({name:r.name,addr:r.addr,city:r.city,zip:r.zip,notes:r.notes,cutoff:'',lat:'',lng:''})),{replace:!!stops().length});
   show('stops')}
 const ocrInp=$('#ocrFiles');if(ocrInp)ocrInp.onchange=()=>{const fs=[...(ocrInp.files||[])];ocrInp.value='';if(fs.length)ocrRun(fs)};
+geminiUI();
 
 // Press feedback. :active is unreliable on touch (especially inside a scroller), so a pointer class drives the same scale/brightness.
 let pressEl=null;

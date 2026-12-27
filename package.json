@@ -1,7 +1,7 @@
 {
   "private": true,
   "scripts": {
-    "test": "node tests/parser.test.js && node tests/syntax.test.js && node tests/ocr-accuracy.test.js",
+    "test": "node tests/parser.test.js && node tests/syntax.test.js && node tests/gemini.test.js && node tests/county.test.js && node tests/load-today.test.js && node tests/ocr-accuracy.test.js",
     "bench-ocr": "node tests/bench-ocr.js"
   },
   "devDependencies": {

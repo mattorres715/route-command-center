@@ -769,6 +769,189 @@
     return runMode(rgba, w, h, mode);
   }
 
+  var GEMINI_MODELS = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-3.5-flash-lite'];
+  var GEMINI_PROMPT = [
+    'You are reading a photo of a DHL delivery scanner screen, or a shipping label, from a route in California\'s Coachella Valley.',
+    'Valley cities: Palm Springs, Cathedral City, Rancho Mirage, Palm Desert, Indian Wells, La Quinta, Indio, Thousand Palms, Desert Hot Springs, Coachella.',
+    'Extract EVERY visible delivery stop. Ignore scanner UI chrome and headers: MY ROUTE, ONLX-A, Postal Code, Deliveries, Bookings, Payments, status bar, battery/time icons, and tracking-only "Shipment Details not available" rows that have no street address.',
+    'Return JSON only: {"stops":[{"name":"","address":"","city":"","zip":"","notes":""}]}',
+    'Normalize each stop:',
+    '- Fix spacing and OCR glitches: "75145Kavenishway" -> address "75145 Kavenish Way"; "Indianwells" -> city "Indian Wells"; "Woburn Court 72-230" -> address "72230 Woburn Court"; "71-387 Highway 111" -> address "71387 Highway 111".',
+    '- Move suites, units, apartments, building letters, and gate codes into notes (Suite 101, Apt 249, Unit D31, Gate Code 4379+ENTER). Keep a clean street address in address.',
+    '- ZIP must be 5 digits: "92260-4332" -> "92260".',
+    '- Never invent a missing name, address, city, or ZIP. If a field is cut off or illegible, use an empty string "".',
+    '- Keep distinct recipients at the same street address as separate stops.'
+  ].join('\n');
+
+  function geminiEndpoint(model, key) {
+    return 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent?key=' + encodeURIComponent(key);
+  }
+
+  function geminiRequestBody(imageB64, mime) {
+    return {
+      contents: [{
+        role: 'user',
+        parts: [
+          { text: GEMINI_PROMPT },
+          { inlineData: { mimeType: mime || 'image/jpeg', data: imageB64 } }
+        ]
+      }],
+      generationConfig: { responseMimeType: 'application/json', temperature: 0 }
+    };
+  }
+
+  function extractJsonText(raw) {
+    var s = String(raw || '').trim();
+    if (!s) return '';
+    var fence = s.match(/```(?:json)?\s*([\s\S]*?)```/i);
+    if (fence) s = fence[1].trim();
+    var obj = s.indexOf('{'), arr = s.indexOf('[');
+    var start = -1;
+    if (obj >= 0 && (arr < 0 || obj < arr)) start = obj;
+    else if (arr >= 0) start = arr;
+    if (start > 0) s = s.slice(start);
+    return s;
+  }
+
+  function parseGeminiPayload(raw) {
+    var text = extractJsonText(raw);
+    if (!text) return [];
+    var data;
+    if (typeof raw === 'object' && raw && !Array.isArray(raw) && (raw.stops || raw.candidates)) data = raw;
+    else {
+      try { data = JSON.parse(text); } catch (e) { return []; }
+    }
+    if (data && data.candidates) {
+      var parts = (((data.candidates[0] || {}).content || {}).parts) || [];
+      var joined = parts.map(function (p) { return p && p.text ? p.text : ''; }).join('\n');
+      return parseGeminiPayload(joined);
+    }
+    var rows = Array.isArray(data) ? data : (data && Array.isArray(data.stops) ? data.stops : []);
+    return rows.map(normalizeGeminiStop).filter(function (s) {
+      return s.name || s.addr || s.city || s.zip || s.notes;
+    });
+  }
+
+  function canonCity(s) {
+    var key = deOCRCity(s).replace(/\s+/g, '');
+    var i, label, ck;
+    if (!key) return '';
+    for (i = 0; i < CITIES.length; i++) {
+      ck = CITIES[i][0].replace(/\s+/g, '');
+      label = CITIES[i][1];
+      if (key === ck) return label;
+    }
+    var spaced = prettyPlace(String(s || '').replace(/\s+/g, ' ').trim());
+    var found = findCityInLine(spaced);
+    if (found && found.d === 0 && !found.before && !found.after) return found.city;
+    return String(s || '').replace(/\s+/g, ' ').trim();
+  }
+
+  function splitHouseStreet(addr) {
+    var s = String(addr || '').replace(/\s+/g, ' ').trim();
+    s = s.replace(/^(\d+)-(\d+)\b/, '$1$2');
+    var flipped = s.match(/^([A-Za-z].+?)\s+(\d{2})-(\d{3})$/);
+    if (flipped && streetish(flipped[1])) return flipped[2] + flipped[3] + ' ' + flipped[1];
+    var glued = s.match(/^(\d{1,6})([A-Za-z].+)$/);
+    if (glued) s = glued[1] + ' ' + glued[2];
+    s = s.replace(/([a-z])([A-Z])/g, '$1 $2');
+    s = s.replace(/\b(kavenish)(way)\b/ig, '$1 $2');
+    return s.replace(/\s+/g, ' ').trim();
+  }
+
+  function pullGate(notes, addr) {
+    var extra = [];
+    var t = String(addr || '');
+    t = t.replace(/\b(?:gate\s*code|gate|code)\s*[:#]?\s*([A-Za-z0-9+*#]+)\b/ig, function (m, code) {
+      extra.push('Gate Code ' + code);
+      return ' ';
+    });
+    var n = String(notes || '');
+    n = n.replace(/\b(?:gate\s*code|gate)\s*[:#]?\s*([A-Za-z0-9+*#]+)\b/ig, function (m, code) {
+      extra.push('Gate Code ' + code);
+      return ' ';
+    });
+    return { addr: t.replace(/\s+/g, ' ').trim(), notes: [n.replace(/\s+/g, ' ').trim()].concat(extra).filter(Boolean).join('; ') };
+  }
+
+  function normalizeGeminiStop(row) {
+    row = row || {};
+    var name = cleanName(row.name || row.recipient || '');
+    var addr = String(row.address || row.addr || '').replace(/\s+/g, ' ').trim();
+    var city = String(row.city || '').replace(/\s+/g, ' ').trim();
+    var zip = csvZip(row.zip || row.postal || '');
+    var notes = String(row.notes || row.note || '').replace(/\s+/g, ' ').trim();
+    var gated = pullGate(notes, addr);
+    addr = splitHouseStreet(gated.addr);
+    notes = gated.notes;
+    var normed = normalizeAddress(addr);
+    addr = normed.addr;
+    if (normed.notes) notes = [notes, normed.notes].filter(Boolean).join('; ');
+    city = canonCity(city);
+    if (zip && !/^\d{5}$/.test(zip)) zip = csvZip(zip);
+    return {
+      name: name,
+      addr: addr,
+      city: city,
+      zip: /^\d{5}$/.test(zip) ? zip : '',
+      notes: notes,
+      cutoff: '',
+      unparsed: false
+    };
+  }
+
+  function dedupeKey(s) {
+    return photoNorm(s.name) + '|' + photoNorm(s.addr || s.address) + '|' + csvZip(s.zip);
+  }
+
+  function dedupePhotoStops(stops) {
+    var seen = {}, out = [], merged = 0, i, s, k, prev;
+    for (i = 0; i < (stops || []).length; i++) {
+      s = stops[i];
+      k = dedupeKey(s);
+      if (k !== '||' && seen[k] != null) {
+        prev = out[seen[k]];
+        if (s.notes && prev.notes && photoNorm(s.notes) !== photoNorm(prev.notes) && photoNorm(prev.notes).indexOf(photoNorm(s.notes)) < 0) {
+          prev.notes = [prev.notes, s.notes].filter(Boolean).join('; ');
+        } else if (s.notes && !prev.notes) prev.notes = s.notes;
+        if (!prev.city && s.city) prev.city = s.city;
+        if (!prev.zip && s.zip) prev.zip = s.zip;
+        merged++;
+        continue;
+      }
+      seen[k] = out.length;
+      out.push({
+        name: s.name || '',
+        addr: s.addr || s.address || '',
+        city: s.city || '',
+        zip: s.zip || '',
+        notes: s.notes || '',
+        cutoff: '',
+        unparsed: !!s.unparsed
+      });
+    }
+    return { stops: applyFlags(out), merged: merged };
+  }
+
+  function geminiErrorMessage(status, body) {
+    var msg = '';
+    try {
+      var j = typeof body === 'string' ? JSON.parse(body) : body;
+      msg = (j && j.error && (j.error.message || j.error.status)) || '';
+    } catch (e) { msg = String(body || ''); }
+    if (status === 400 || status === 403) return 'That Gemini key was rejected. Check the key in Tools and try again.';
+    if (status === 429) return 'Google asked us to slow down (rate limit). Wait a minute, then scan again.';
+    if (status === 404) return 'The Gemini model was not found for this key.';
+    if (!status) return 'Could not reach Google. Check your connection, or use offline OCR.';
+    return 'Gemini could not read this photo' + (msg ? ': ' + msg : '.');
+  }
+
+  function isGeminiModelMissing(status, body) {
+    if (status === 404) return true;
+    var t = String(body || '').toLowerCase();
+    return /not found|not_found|is not found|unknown model|model.*not.*available/.test(t);
+  }
+
   return {
     OCR_SETUP: OCR_SETUP,
     CITIES: CITIES,
@@ -778,6 +961,15 @@
     stopsToCsv: stopsToCsv,
     normalizeAddress: normalizeAddress,
     preprocessRGBA: preprocessRGBA,
-    photoNorm: photoNorm
+    photoNorm: photoNorm,
+    GEMINI_MODELS: GEMINI_MODELS,
+    GEMINI_PROMPT: GEMINI_PROMPT,
+    geminiEndpoint: geminiEndpoint,
+    geminiRequestBody: geminiRequestBody,
+    parseGeminiPayload: parseGeminiPayload,
+    normalizeGeminiStop: normalizeGeminiStop,
+    dedupePhotoStops: dedupePhotoStops,
+    geminiErrorMessage: geminiErrorMessage,
+    isGeminiModelMissing: isGeminiModelMissing
   };
 });
