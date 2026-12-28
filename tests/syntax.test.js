@@ -52,10 +52,10 @@ try {
   console.error('FAIL sw.js parses');
 }
 
-check(sw.includes("const VERSION='rcc-v11'"), 'service worker cache is rcc-v11');
-check(!sw.includes('rcc-v10'), 'old cache version is gone');
-check(sw.includes('photo-stops.js'), 'app shell caches the photo helper');
-check(sw.includes('county-geo.js'), 'app shell caches the county helper');
+check(sw.includes("const VERSION='rcc-v12'"), 'service worker cache is rcc-v12');
+check(!sw.includes('rcc-v11'), 'old cache version is gone');
+check(sw.includes("'photo-stops.js?v=12'"), 'app shell caches the versioned photo helper');
+check(sw.includes("'county-geo.js?v=12'"), 'app shell caches the versioned county helper');
 check(sw.includes('generativelanguage.googleapis.com') && sw.includes('services5.arcgis.com'), 'Gemini and NG911 hosts bypass the cache');
 check(!/tesseract/i.test(sw.split('SHELL')[1].split(']')[0]), 'OCR engine is not precached in the shell');
 check(sw.includes('jsdelivr') && sw.includes('projectnaptha'), 'OCR CDN hosts bypass the cache');
@@ -72,8 +72,14 @@ check(html.includes("const OSMKEY='dhl_cc_osm'"), 'business-suggestion storage k
 check(html.includes('stops/today.csv'), 'published stop list URL unchanged');
 check(html.includes('onclick="ocrPick()"'), 'Scan Photos button is wired');
 check(html.includes('accept="image/*" multiple'), 'photo input accepts multiple images');
-check(html.includes('src="photo-stops.js"'), 'page loads the photo helper');
-check(html.includes('src="county-geo.js"'), 'page loads the county helper');
+check(html.includes('src="photo-stops.js?v=12"'), 'page loads photo-stops.js?v=12');
+check(html.includes('src="county-geo.js?v=12"'), 'page loads county-geo.js?v=12');
+check(html.includes('id="ocrRetry"') && html.includes('Retry failed') && html.includes('ocrRetryFailed'), 'Photo to Stops modal has a Retry failed button');
+check(html.includes('#ocrRetry[hidden]{display:none}'), 'Retry failed stays hidden when the hidden attribute is set');
+check(html.includes('isGeminiTransientError'), 'Gemini calls retry transient errors');
+check(html.includes('Refresh the app once'), 'key test tells the user to refresh once when photo tools are stale');
+check(!html.includes('Could not reach Google to test the key.'), 'key test no longer masks unexpected errors as a reachability failure');
+check(photo.includes('function isGeminiTransientError'), 'photo helper classifies transient Gemini errors');
 check(html.includes('Load into Route') && html.includes('Download CSV') && html.includes('Raw OCR text'), 'review screen has load, CSV, and raw text');
 check(html.includes('dhl_cc_gemini_key'), 'Gemini key uses its own storage slot');
 check(html.includes('AI Photo Scanner (Gemini)'), 'Tools has the Gemini key card');

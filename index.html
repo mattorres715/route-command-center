@@ -95,6 +95,7 @@ section.box h2{font-size:17px;margin:0;font-weight:600}small{color:var(--mut)}la
 .ocrbanner{background:#e8f0fe;color:#174ea6;padding:10px 12px;border-radius:12px;display:grid;gap:8px}body.dark .ocrbanner{background:#16243b;color:#aecbfa}
 .ocrbanner[hidden]{display:none}
 #geminiStat{font-weight:700}#geminiStat.ok{color:var(--g)}#geminiStat.no{color:var(--mut)}
+#ocrRetry[hidden]{display:none}
 
 </style></head>
 <body data-tab="map">
@@ -177,6 +178,7 @@ section.box h2{font-size:17px;margin:0;font-weight:600}small{color:var(--mut)}la
 <div class="row"><button type="button" class="pri" onclick="ocrJumpToKey()">Add Gemini key in Tools</button><button type="button" onclick="ocrUseOffline()">Use offline OCR anyway</button></div>
 </div>
 <ul class="ocrprog" id="ocrProg"></ul>
+<button type="button" id="ocrRetry" hidden onclick="ocrRetryFailed()">Retry failed</button>
 <div id="ocrReview" hidden>
 <div class="ocrnote" id="ocrSum"></div>
 <div id="ocrRows"></div>
@@ -185,8 +187,8 @@ section.box h2{font-size:17px;margin:0;font-weight:600}small{color:var(--mut)}la
 <div class="row"><button type="button" class="pri" onclick="ocrLoad()">Load into Route</button><button type="button" onclick="ocrDownload()">Download CSV</button></div>
 </div></div></div>
 <input type="file" id="ocrFiles" accept="image/*" multiple hidden>
-<script src="photo-stops.js"></script>
-<script src="county-geo.js"></script>
+<script src="photo-stops.js?v=12"></script>
+<script src="county-geo.js?v=12"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 const $=s=>document.querySelector(s),esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -660,10 +662,32 @@ function clearGeminiKey(){try{localStorage.removeItem(GEMINI_STORE)}catch(e){}
 async function testGeminiKey(){const typed=String(($('#geminiKey')&&$('#geminiKey').value)||'').trim(),key=typed||geminiKey();
   if(!key)return toast('Paste or save a Gemini key first.');
   if(!window.RCCPhoto)return toast('Photo tools failed to load.');
+  if(typeof RCCPhoto.geminiEndpoint!=='function')return toast('Photo tools are out of date. Refresh the app once, then test the key again.');
   toast('Testing Gemini key…');
   try{const out=await geminiGenerate(key,{contents:[{role:'user',parts:[{text:'Reply with the word ok'}]}],generationConfig:{temperature:0}});
     toast(out.ok?'Gemini key works. AI scanning is ready.':(out.error||'Gemini key test failed.'))}
-  catch(e){toast(navigator.onLine===false?'You appear to be offline. Connect and test again.':'Could not reach Google to test the key.')}}
+  catch(e){
+    if(navigator.onLine===false)return toast('You appear to be offline. Connect and test again.');
+    const msg=e&&e.message?String(e.message):'';
+    toast(msg?('Gemini key test failed: '+msg):'Gemini key test failed.')}}
+let ocrFailed=[],ocrKept=[],ocrChunks=[],ocrMode='gemini';
+function ocrRetryUI(){const b=$('#ocrRetry');if(b)b.hidden=!ocrFailed.length}
+function ocrClearFailed(){ocrFailed=[];ocrKept=[];ocrChunks=[];ocrRetryUI()}
+function ocrRememberFail(file,i,label){ocrFailed.push({file:file,index:i,label:label})}
+function ocrFatalGemini(err){return !!(err&&(err.status===400||err.status===403||err.status===429||!err.status))}
+function ocrLeadReview(deduped){
+  let t='Review every stop. Load into Route uses the same address check as paste. Nothing is added until you tap it.';
+  if(deduped&&deduped.merged)t+=' Overlapping duplicates across photos were merged ('+deduped.merged+').';
+  if(ocrFailed.length)t+=' '+ocrFailed.length+' photo'+(ocrFailed.length===1?'':'s')+' could not be read. Tap Retry failed to scan '+(ocrFailed.length===1?'it':'them')+' again.';
+  return t}
+function ocrPublish(lead){
+  ocrRaw=ocrChunks.filter(c=>c!=null).join('\n\n');
+  $('#ocrRaw').textContent=ocrRaw;
+  let deduped=null;
+  if(ocrMode==='gemini'){deduped=RCCPhoto.dedupePhotoStops(ocrKept.slice());ocrStops=deduped.stops}
+  else ocrStops=RCCPhoto.parsePhotoStops(ocrRaw);
+  $('#ocrReview').hidden=false;ocrRenderRows();ocrRetryUI();
+  $('#ocrLead').textContent=lead||ocrLeadReview(deduped)}
 function ocrOpen(){const m=$('#ocrModal');if(!m)return;m.hidden=false;document.body.style.overflow='hidden'}
 function ocrClose(){if(ocrBusy)return toast('Still reading photos…');const m=$('#ocrModal');if(m)m.hidden=true;document.body.style.overflow='';
   const b=$('#ocrKeyBanner');if(b)b.hidden=true;ocrPendingGemini=false}
@@ -677,7 +701,7 @@ function ocrPick(){
   if(ocrBusy)return toast('Still reading photos…');
   ocrForceOffline=false;
   if(!geminiKey()){
-    ocrOpen();ocrPendingGemini=true;
+    ocrOpen();ocrPendingGemini=true;ocrClearFailed();
     $('#ocrReview').hidden=true;$('#ocrProg').innerHTML='';
     const b=$('#ocrKeyBanner');if(b)b.hidden=false;
     $('#ocrLead').textContent='AI scanning needs a free Gemini key in Tools. You can still use offline OCR.';
@@ -716,7 +740,7 @@ async function geminiGenerate(key,body){
   let last={ok:false,status:0,error:'Gemini did not answer.'};
   for(let i=0;i<models.length;i++){
     const model=models[i];
-    let retried=false;
+    let tries=0;
     while(true){
       let r,txt='';
       try{r=await fetch(RCCPhoto.geminiEndpoint(model,key),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
@@ -726,8 +750,10 @@ async function geminiGenerate(key,body){
         let j=null;try{j=JSON.parse(txt)}catch(e){}
         return {ok:true,status:r.status,json:j,text:txt,model:model}}
       last={ok:false,status:r.status,error:RCCPhoto.geminiErrorMessage(r.status,txt),body:txt,model:model};
-      if(r.status===429&&!retried){retried=true;await sleep(2500);continue}
-      if(RCCPhoto.isGeminiModelMissing(r.status,txt)&&i<models.length-1)break;
+      const transient=RCCPhoto.isGeminiTransientError(r.status,txt);
+      const missing=RCCPhoto.isGeminiModelMissing(r.status,txt);
+      if(transient&&tries<2){tries++;await sleep(tries===1?2000:4000);continue}
+      if((transient||missing)&&i<models.length-1)break;
       return last}
   }
   return last}
@@ -739,51 +765,106 @@ async function geminiReadPhoto(file){
   const parts=((((out.json||{}).candidates||[])[0]||{}).content||{}).parts||[];
   const text=parts.map(p=>p&&p.text?p.text:'').join('\n')||'';
   return {stops:RCCPhoto.parseGeminiPayload(out.json||text),raw:text}}
+async function ocrGeminiOne(f,i,label){
+  ocrProg(i,label,'reading with AI…','');
+  try{
+    const got=await geminiReadPhoto(f);
+    ocrKept.push.apply(ocrKept,got.stops||[]);
+    ocrChunks[i]='--- photo: '+label+' ---\n'+(got.raw||JSON.stringify(got.stops||[],null,1));
+    ocrProg(i,label,'done · '+(got.stops||[]).length+' stop'+((got.stops||[]).length===1?'':'s')+' found','done');
+    return null}
+  catch(err){
+    ocrChunks[i]='--- photo: '+label+' ---\n';
+    ocrRememberFail(f,i,label);
+    ocrProg(i,label,err&&err.message?err.message:'could not read this photo','err');
+    return err||new Error('could not read this photo')}}
+async function ocrOfflineOne(worker,f,i,label){
+  ocrWhich=i;ocrProg(i,label,'preparing the picture…','');
+  try{
+    const im=await fileToImage(f);
+    ocrProg(i,label,'reading text…','');
+    const out=await worker.recognize(prepCanvas(im),{},{text:true});
+    const text=(out&&out.data&&out.data.text)||'',conf=out&&out.data?out.data.confidence:null;
+    ocrChunks[i]='--- photo: '+label+' ---\n'+text.trim();
+    ocrProg(i,label,'done'+(conf!=null?' · '+Math.round(conf)+'% confidence':''),'done')}
+  catch(err){
+    ocrChunks[i]='--- photo: '+label+' ---\n';
+    ocrRememberFail(f,i,label);
+    ocrProg(i,label,'could not read this photo','err')}}
+function ocrQueueRest(batch,from){
+  for(let j=from;j<batch.length;j++){
+    const f=batch[j],label=f.name||('Photo '+(j+1));
+    if(ocrChunks[j]==null)ocrChunks[j]='--- photo: '+label+' ---\n';
+    ocrRememberFail(f,j,label);
+    ocrProg(j,label,'not read yet','err')}}
 async function ocrRunGemini(files){
   if(ocrBusy)return toast('Still reading photos…');
   if(!window.RCCPhoto)return toast("Photo tools failed to load. Use Load today's stops or paste.");
   const list=[...files].filter(f=>/^image\//.test(f.type)||/\.(jpe?g|png|gif|webp|heic|heif|bmp)$/i.test(f.name||''));
   if(!list.length)return toast('Choose a photo of the scanner screen.');
   const batch=list.slice(0,20);
-  ocrBusy=true;ocrOpen();
+  ocrBusy=true;ocrOpen();ocrMode='gemini';ocrClearFailed();
   const ban=$('#ocrKeyBanner');if(ban)ban.hidden=true;
   $('#ocrReview').hidden=true;$('#ocrProg').innerHTML='';
   $('#ocrLead').textContent=batch.length<list.length?'Reading the first 20 photos with AI…':'Reading photos with AI…';
-  const chunks=[],all=[];
   try{
     for(let i=0;i<batch.length;i++){
       const f=batch[i],label=f.name||('Photo '+(i+1));
-      ocrProg(i,label,'reading with AI…','');
-      try{
-        const got=await geminiReadPhoto(f);
-        all.push.apply(all,got.stops||[]);
-        chunks.push('--- photo: '+label+' ---\n'+(got.raw||JSON.stringify(got.stops||[],null,1)));
-        ocrProg(i,label,'done · '+(got.stops||[]).length+' stop'+((got.stops||[]).length===1?'':'s')+' found','done');
-      }catch(err){
-        chunks.push('--- photo: '+label+' ---\n');
-        ocrProg(i,label,err&&err.message?err.message:'could not read this photo','err');
-        if(err&&(err.status===400||err.status===403||err.status===429||!err.status)){
-          ocrBusy=false;
-          ocrRaw=chunks.join('\n\n');
-          $('#ocrRaw').textContent=ocrRaw;
-          $('#ocrLead').textContent='AI scanning stopped. Fix the issue below, then try again. Load today\'s stops and paste still work.';
-          return}
-      }
+      const err=await ocrGeminiOne(f,i,label);
+      if(ocrFatalGemini(err)){
+        ocrQueueRest(batch,i+1);
+        ocrBusy=false;
+        ocrPublish('AI scanning stopped. Fix the issue below, then try again. Load today\'s stops and paste still work.');
+        return}
       if(i<batch.length-1)await sleep(400);
     }
   }catch(e){
-    ocrBusy=false;
+    ocrBusy=false;ocrRetryUI();
     $('#ocrLead').textContent=navigator.onLine===false?'You appear to be offline. Connect and scan again, or use offline OCR.':'Could not finish AI scanning. Try again, or use Load today\'s stops / paste.';
     return}
   ocrBusy=false;
-  ocrRaw=chunks.join('\n\n');
-  const deduped=RCCPhoto.dedupePhotoStops(all);
-  ocrStops=deduped.stops;
-  $('#ocrRaw').textContent=ocrRaw;
-  $('#ocrReview').hidden=false;
-  ocrRenderRows();
-  $('#ocrLead').textContent='Review every stop. Load into Route uses the same address check as paste. Nothing is added until you tap it.'
-    +(deduped.merged?' Overlapping duplicates across photos were merged ('+deduped.merged+').':'')}
+  ocrPublish()}
+async function ocrRetryFailed(){
+  if(ocrBusy)return toast('Still reading photos…');
+  if(!ocrFailed.length)return;
+  if(!window.RCCPhoto)return toast("Photo tools failed to load. Use Load today's stops or paste.");
+  const todo=ocrFailed.slice();
+  ocrFailed=[];
+  ocrBusy=true;ocrRetryUI();
+  $('#ocrLead').textContent='Retrying '+todo.length+' failed photo'+(todo.length===1?'':'s')+'…';
+  try{
+    if(ocrMode==='gemini'){
+      if(!geminiKey()){ocrFailed=todo;ocrBusy=false;ocrRetryUI();return toast('Save a Gemini key in Tools, or use offline OCR.')}
+      for(let n=0;n<todo.length;n++){
+        const it=todo[n];
+        const err=await ocrGeminiOne(it.file,it.index,it.label);
+        if(ocrFatalGemini(err)){
+          for(let k=n+1;k<todo.length;k++)ocrRememberFail(todo[k].file,todo[k].index,todo[k].label);
+          ocrBusy=false;
+          ocrPublish('AI scanning stopped. Fix the issue below, then try again. Load today\'s stops and paste still work.');
+          return}
+        if(n<todo.length-1)await sleep(400);
+      }
+    }else{
+      const worker=await ocrEnsure();
+      for(let i=0;i<todo.length;i++){
+        const it=todo[i];
+        await ocrOfflineOne(worker,it.file,it.index,it.label);
+      }
+    }
+  }catch(e){
+    ocrBusy=false;
+    const seen={};ocrFailed.forEach(x=>{seen[x.index]=1});
+    todo.forEach(it=>{
+      const li=document.getElementById('ocrp'+it.index);
+      if(!seen[it.index]&&(!li||li.dataset.state!=='done'))ocrRememberFail(it.file,it.index,it.label)});
+    ocrRetryUI();
+    $('#ocrLead').textContent=ocrMode==='gemini'
+      ?(navigator.onLine===false?'You appear to be offline. Connect and scan again, or use offline OCR.':'Could not finish AI scanning. Try again, or use Load today\'s stops / paste.')
+      :"Could not start OCR. Check your connection, or use Load today's stops / paste. Those still work.";
+    return}
+  ocrBusy=false;
+  ocrPublish()}
 async function ocrRun(files){
   if(ocrBusy)return toast('Still reading photos…');
   if(!window.RCCPhoto)return toast("Photo tools failed to load. Use Load today's stops or paste.");
@@ -791,27 +872,15 @@ async function ocrRun(files){
   const list=[...files].filter(f=>/^image\//.test(f.type)||/\.(jpe?g|png|gif|webp|heic|heif|bmp)$/i.test(f.name||''));
   if(!list.length)return toast('Choose a photo of the scanner screen.');
   const batch=list.slice(0,20);
-  ocrBusy=true;ocrOpen();
+  ocrBusy=true;ocrOpen();ocrMode='offline';ocrClearFailed();
   const ban=$('#ocrKeyBanner');if(ban)ban.hidden=true;
   $('#ocrReview').hidden=true;$('#ocrProg').innerHTML='';
   $('#ocrLead').textContent=batch.length<list.length?'Reading the first 20 photos on this phone…':'Reading photos on this phone…';
-  const chunks=[];
   try{
     const worker=await ocrEnsure();
     for(let i=0;i<batch.length;i++){
       const f=batch[i],label=f.name||('Photo '+(i+1));
-      ocrWhich=i;ocrProg(i,label,'preparing the picture…','');
-      try{
-        const im=await fileToImage(f);
-        ocrProg(i,label,'reading text…','');
-        const out=await worker.recognize(prepCanvas(im),{},{text:true});
-        const text=(out&&out.data&&out.data.text)||'',conf=out&&out.data?out.data.confidence:null;
-        chunks.push('--- photo: '+label+' ---\n'+text.trim());
-        ocrProg(i,label,'done'+(conf!=null?' · '+Math.round(conf)+'% confidence':''),'done');
-      }catch(err){
-        chunks.push('--- photo: '+label+' ---\n');
-        ocrProg(i,label,'could not read this photo','err');
-      }
+      await ocrOfflineOne(worker,f,i,label);
     }
   }catch(e){
     ocrBusy=false;
@@ -820,12 +889,7 @@ async function ocrRun(files){
     $('#ocrLead').textContent="Could not start OCR. Check your connection, or use Load today's stops / paste. Those still work.";
     return}
   ocrBusy=false;
-  ocrRaw=chunks.join('\n\n');
-  ocrStops=RCCPhoto.parsePhotoStops(ocrRaw);
-  $('#ocrRaw').textContent=ocrRaw;
-  $('#ocrReview').hidden=false;
-  ocrRenderRows();
-  $('#ocrLead').textContent='Review every stop. Load into Route uses the same address check as paste. Nothing is added until you tap it.'}
+  ocrPublish()}
 function ocrFlagHtml(s){return (s.flags||[]).map(f=>`<span class="t ${f==='Duplicate address'?'d':'c'}">${esc(f)}</span>`).join('')}
 function ocrRenderRows(){
   if(!window.RCCPhoto)return;
