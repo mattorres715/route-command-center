@@ -952,6 +952,12 @@
     return /not found|not_found|is not found|unknown model|model.*not.*available/.test(t);
   }
 
+  function isGeminiTransientError(status, body) {
+    if (status === 429 || status === 500 || status === 502 || status === 503 || status === 504) return true;
+    var t = String(body || '').toLowerCase();
+    return t.indexOf('high demand') >= 0 || t.indexOf('overloaded') >= 0 || t.indexOf('unavailable') >= 0 || t.indexOf('resource_exhausted') >= 0 || t.indexOf('temporarily') >= 0;
+  }
+
   return {
     OCR_SETUP: OCR_SETUP,
     CITIES: CITIES,
@@ -970,6 +976,7 @@
     normalizeGeminiStop: normalizeGeminiStop,
     dedupePhotoStops: dedupePhotoStops,
     geminiErrorMessage: geminiErrorMessage,
-    isGeminiModelMissing: isGeminiModelMissing
+    isGeminiModelMissing: isGeminiModelMissing,
+    isGeminiTransientError: isGeminiTransientError
   };
 });
