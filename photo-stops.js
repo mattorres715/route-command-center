@@ -774,12 +774,13 @@
     'You are reading a photo of a DHL delivery scanner screen, or a shipping label, from a route in California\'s Coachella Valley.',
     'Valley cities: Palm Springs, Cathedral City, Rancho Mirage, Palm Desert, Indian Wells, La Quinta, Indio, Thousand Palms, Desert Hot Springs, Coachella.',
     'Extract EVERY visible delivery stop. Ignore scanner UI chrome and headers: MY ROUTE, ONLX-A, Postal Code, Deliveries, Bookings, Payments, status bar, battery/time icons, and tracking-only "Shipment Details not available" rows that have no street address.',
-    'Return JSON only: {"stops":[{"name":"","address":"","city":"","zip":"","notes":""}]}',
+    'Return JSON only: {"stops":[{"name":"","address":"","city":"","zip":"","notes":"","tracking":""}]}',
     'Normalize each stop:',
     '- Fix spacing and OCR glitches: "75145Kavenishway" -> address "75145 Kavenish Way"; "Indianwells" -> city "Indian Wells"; "Woburn Court 72-230" -> address "72230 Woburn Court"; "71-387 Highway 111" -> address "71387 Highway 111".',
     '- Move suites, units, apartments, building letters, and gate codes into notes (Suite 101, Apt 249, Unit D31, Gate Code 4379+ENTER). Keep a clean street address in address.',
     '- ZIP must be 5 digits: "92260-4332" -> "92260".',
-    '- Never invent a missing name, address, city, or ZIP. If a field is cut off or illegible, use an empty string "".',
+    '- Extract the DHL tracking/waybill number printed at the bottom of each scanner stop card (e.g. "5309982705"). Use digits only. If the tracking number is not visible or is cut off, use "".',
+    '- Never invent a missing name, address, city, ZIP, or tracking number. If a field is cut off or illegible, use an empty string "".',
     '- Keep distinct recipients at the same street address as separate stops.'
   ].join('\n');
 
@@ -874,6 +875,22 @@
     return { addr: t.replace(/\s+/g, ' ').trim(), notes: [n.replace(/\s+/g, ' ').trim()].concat(extra).filter(Boolean).join('; ') };
   }
 
+  function cleanTracking(raw) {
+    var digits = String(raw == null ? '' : raw).replace(/[\s-]+/g, '').replace(/\D/g, '');
+    return digits;
+  }
+
+  function pkgCount(set) {
+    return Object.keys(set || {}).length;
+  }
+
+  function withPkgNote(notes, n) {
+    var t = String(notes || '').replace(/\s+/g, ' ').trim();
+    if (n < 2) return t;
+    if (/\b\d+\s*pkgs\b/i.test(t)) return t;
+    return t ? t + ' · ' + n + ' pkgs' : n + ' pkgs';
+  }
+
   function normalizeGeminiStop(row) {
     row = row || {};
     var name = cleanName(row.name || row.recipient || '');
@@ -881,6 +898,7 @@
     var city = String(row.city || '').replace(/\s+/g, ' ').trim();
     var zip = csvZip(row.zip || row.postal || '');
     var notes = String(row.notes || row.note || '').replace(/\s+/g, ' ').trim();
+    var tracking = cleanTracking(row.tracking || row.waybill || '');
     var gated = pullGate(notes, addr);
     addr = splitHouseStreet(gated.addr);
     notes = gated.notes;
@@ -895,6 +913,7 @@
       city: city,
       zip: /^\d{5}$/.test(zip) ? zip : '',
       notes: notes,
+      tracking: tracking,
       cutoff: '',
       unparsed: false
     };
@@ -905,32 +924,51 @@
   }
 
   function dedupePhotoStops(stops) {
-    var seen = {}, out = [], merged = 0, i, s, k, prev;
+    var seen = {}, out = [], pkgSets = [], merged = 0, multiPkg = 0, i, s, k, prev, tr, set, n;
     for (i = 0; i < (stops || []).length; i++) {
       s = stops[i];
       k = dedupeKey(s);
+      tr = cleanTracking(s.tracking);
       if (k !== '||' && seen[k] != null) {
         prev = out[seen[k]];
+        set = pkgSets[seen[k]];
         if (s.notes && prev.notes && photoNorm(s.notes) !== photoNorm(prev.notes) && photoNorm(prev.notes).indexOf(photoNorm(s.notes)) < 0) {
           prev.notes = [prev.notes, s.notes].filter(Boolean).join('; ');
         } else if (s.notes && !prev.notes) prev.notes = s.notes;
         if (!prev.city && s.city) prev.city = s.city;
         if (!prev.zip && s.zip) prev.zip = s.zip;
-        merged++;
+        // Same tracking, or a missing tracking number, is a scrolled-photo overlap.
+        // A new distinct tracking number is another package for this same stop.
+        if (!tr || set[tr]) merged++;
+        if (tr) {
+          set[tr] = true;
+          if (!prev.tracking) prev.tracking = tr;
+        }
         continue;
       }
       seen[k] = out.length;
+      set = {};
+      if (tr) set[tr] = true;
+      pkgSets.push(set);
       out.push({
         name: s.name || '',
         addr: s.addr || s.address || '',
         city: s.city || '',
         zip: s.zip || '',
         notes: s.notes || '',
+        tracking: tr,
         cutoff: '',
         unparsed: !!s.unparsed
       });
     }
-    return { stops: applyFlags(out), merged: merged };
+    for (i = 0; i < out.length; i++) {
+      n = pkgCount(pkgSets[i]);
+      if (n >= 2) {
+        out[i].notes = withPkgNote(out[i].notes, n);
+        multiPkg++;
+      }
+    }
+    return { stops: applyFlags(out), merged: merged, multiPkg: multiPkg };
   }
 
   function geminiErrorMessage(status, body) {

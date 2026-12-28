@@ -187,8 +187,8 @@ section.box h2{font-size:17px;margin:0;font-weight:600}small{color:var(--mut)}la
 <div class="row"><button type="button" class="pri" onclick="ocrLoad()">Load into Route</button><button type="button" onclick="ocrDownload()">Download CSV</button></div>
 </div></div></div>
 <input type="file" id="ocrFiles" accept="image/*" multiple hidden>
-<script src="photo-stops.js?v=12"></script>
-<script src="county-geo.js?v=12"></script>
+<script src="photo-stops.js?v=13"></script>
+<script src="county-geo.js?v=13"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 const $=s=>document.querySelector(s),esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -678,6 +678,7 @@ function ocrFatalGemini(err){return !!(err&&(err.status===400||err.status===403|
 function ocrLeadReview(deduped){
   let t='Review every stop. Load into Route uses the same address check as paste. Nothing is added until you tap it.';
   if(deduped&&deduped.merged)t+=' Overlapping duplicates across photos were merged ('+deduped.merged+').';
+  if(deduped&&deduped.multiPkg)t+=' Multi-package stops combined with pkg counts in Notes ('+deduped.multiPkg+').';
   if(ocrFailed.length)t+=' '+ocrFailed.length+' photo'+(ocrFailed.length===1?'':'s')+' could not be read. Tap Retry failed to scan '+(ocrFailed.length===1?'it':'them')+' again.';
   return t}
 function ocrPublish(lead){
