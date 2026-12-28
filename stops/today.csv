@@ -1,46 +1,45 @@
 name,address,city,zip,notes,cutoff,lat,lng
-TEHSINA RAHHAL,75800 Via Livorno,Indian Wells,92210,"list zip was 92210-7878; 5-digit zip 92210 used; county Via Livorno in Indian Wells runs 75600-75775, no 75800 (the 75800 points in Indian Wells are on Topaz, Beryl, Fairway, Village Center and Via Cortona); Census only has an interpolated point (33.741455,-116.343431); OSM ""75800 Via Livorno"" is a point on the Via Livorno street line, 3 m from Census, not a building. left blank",,,
-CINDY ARRIETA,77777 Country Club Dr,Palm Desert,92211,Apt 249; county 77777 COUNTRY CLUB DR (no unit points; apartment complex); Census 233 m away; OSM 230 m away; low confidence (complex point),,33.756164,-116.306693
-CONNIE SHERMAN,317 White Horse Trail,Palm Desert,92211,county 317 WHITE HORSE TRL; Census 29 m away; OSM 35 m away,,33.754415,-116.334464
-VERB HOTEL,77971 Wildcat Drive,Palm Desert,92211,"business; list said ""77-971 Wildcat Drive""; 77971 Wildcat Drive used; county 77971 WILDCAT DR; Census 60 m away; OSM 53 m away",,33.764557,-116.304480
-LUIS FERNANDO GARCIA MOR…,40780 Breezy Pass Rd,Palm Desert,92211,"Unit A; name kept as shown on the list (cut off after ""MOR…""); county 40780 BREEZY PASS ROAD has units A, B, C and D; pin is the county unit A point; Census 28 m away; OSM 35 m away",,33.751356,-116.305863
-LUC DUGAL,1111 Desert Falls Pkwy,Palm Desert,92211,county 1111 DESERT FALLS PKWY; Census 73 m away; OSM 79 m away,,33.761455,-116.350032
-ZAY AISPURO,35515 Bains Ave,Palm Desert,92211,county 35515 BAINS AVE; Census 27 m away; OSM 3 m away,,33.788850,-116.381004
-JANET MANDARANO,230 Running Springs Dr,Palm Desert,92211,list zip was 92211-3200; 5-digit zip 92211 used; county 230 RUNNING SPRINGS DR; Census 34 m away; OSM 26 m away,,33.751131,-116.348850
-CHRIS PEREZ,73250 Catalina Way,Palm Desert,92260,county 73250 CATALINA WAY; Census 21 m away; OSM no match,,33.726559,-116.386772
-SASHA MONDO,46310 Burroweed Lane,Palm Desert,92260,county 46310 BURROWEED LN; Census 21 m away; OSM 25 m away,,33.711954,-116.382216
-THE LIVING DESERT ZOO AND GARDENS,47900 Portola Ave,Palm Desert,92260,"business; county has two 47900 PORTOLA AVE points about 319 m apart; pin is the northern point, 77 m from Census and 123 m from OSM (the southern point is 390 m from Census); low confidence (two county points)",,33.701297,-116.374703
-BLONDE CLOTHING,73200 El Paseo,Palm Desert,92260,Suite 3A; business; county 73200 EL PASEO (no unit points); Census 33 m away; OSM 48 m away,,33.720037,-116.387186
-CAROL BERG DDS,72405 Park View Drive,Palm Desert,92260,Ste. B; business; county 72405 PARK VIEW DR; Census 60 m away; OSM no match; same pin as 11/17,,33.731965,-116.402094
-LENSCRAFTERS 5784,72393 Highway 111,Palm Desert,92260,Suite A; business; county 72393 HWY 111 point from earlier builds (11/25-11/30); the NG911 view no longer lists 72393 Highway 111; Census 133 m away; OSM street only; same verified pin as 12/22; low confidence (Census),,33.726334,-116.403141
-JAMES PARSONS,47304 Abdel Cir,Palm Desert,92260,list zip was 92260-5852; 5-digit zip 92260 used; county records it as 47304 NORTH ABDEL CIRCLE; address kept as listed; Census 104 m away; OSM 107 m away; low confidence,,33.705385,-116.379934
-KAYLA,73475 Foxtail Ln,Palm Desert,92260,list zip was 92260-6813; 5-digit zip 92260 used; county 73475 FOXTAIL LN; Census 32 m away; OSM 31 m away,,33.692104,-116.383008
-JANE CLARK,71049 Early Times Rd,Rancho Mirage,92270,county 71049 EARLY TIMES RD; Census 18 m away; OSM no match,,33.759354,-116.424693
-INDIGO EUROPEAN MOTORCARS LLC,71387 Highway 111,Rancho Mirage,92270,"business; list said ""71-387 Highway 111""; 71387 Highway 111 used; county 71387 STATE HIGHWAY 111; Census 75 m away; OSM street only; first of two packages at this address; verified county pin",,33.745894,-116.418323
-DEAN GREENBERG,4 Hamlet Court,Rancho Mirage,92270,county lists it as 4 HAMLET (no suffix); Census 47 m away; OSM 55 m away,,33.769018,-116.429255
-OBELISK BEAUTY,402 Vista Creek,Palm Desert,92260,business; county 402 VISTA CREEK (no suffix); Census 34 m away; OSM 32-53 m away,,33.684623,-116.399188
-KAMMU DISTRIBUTION LLC,73969 Krug Ave,Palm Desert,92260,business; county 73969 KRUG AVE; Census 41 m away; OSM 43 m away,,33.731676,-116.374488
-CARL LEE,28 Joya Drive,Palm Desert,92260,county 28 JOYA DR; Census 19 m away; OSM 16 m away,,33.745426,-116.380066
-STEPHEN WALLMARK,45640 Mountain View Ave,Palm Desert,92260,county 45640 MOUNTAIN VIEW AVE; Census 112 m away; OSM 118 m away; low confidence,,33.716713,-116.374311
-SUSAN SAGUM,21 Creekside Drive,Rancho Mirage,92270,county 21 CREEKSIDE DR; Census 73 m away; OSM 65 m away,,33.769951,-116.429900
-ROBBIE FRINK,32 Mount San Jacinto Circle,Rancho Mirage,92270,county Mount San Jacinto Circle has 30 and 37 but no 32; Google Maps exact building match 12/23 reused 12/24 (Google-only pin; county has no 32),,33.7687252,-116.4600418
-MICHAEL C. DELLA VOLPE,71885 Eleanora Lane,Rancho Mirage,92270,county records it as 71885 NORTH ELEANORA LANE; address kept as listed; Census 43 m away; OSM no match,,33.744683,-116.409068
-STEVEN LAKE,68 Dartmouth Drive,Rancho Mirage,92270,county 68 DARTMOUTH DR; Census 83 m away; OSM 73 m away; same pin as 12/16-12/22,,33.772007,-116.419265
-"LEE & BYEOUN, DDS, INC.",35900 Bob Hope Drive,Rancho Mirage,92270,Suite 110; business; county 35900 BOB HOPE DR has 19 unit points; pin is the county unit 110 point; Census 224 m away; OSM house 73 m away; same suite pin as 11/17-12/21; low confidence,,33.789740,-116.405359
-SPENCER BRAY,25 Mission Ct,Rancho Mirage,92270,county 25 MISSION CT; Census 70 m away; OSM 139 m away; low confidence (OSM),,33.787466,-116.433141
-BILL STAPLES,4 Sierra Vista Dr,Rancho Mirage,92270,"county Sierra Vista Drive in Rancho Mirage has 2, 3, 5, 24, 25 and 26 but no 4; Census only has an interpolated point (33.764831,-116.461315); OSM has a 4 Sierra Vista Drive address node (33.765285,-116.461320), 51 m from Census. left blank",,,
-MONTY COLLINS INTERIOR DESIGN,4 Stephens Court,Rancho Mirage,92270,business; county 4 STEPHENS CT; Census 82 m away; OSM 76 m away,,33.761924,-116.423949
-ASTON MARTIN RANCHO MIRAGE,71387 Highway 111,Rancho Mirage,92270,"business; list said ""71-387 Highway 111""; 71387 Highway 111 used; county 71387 STATE HIGHWAY 111; Census 75 m away; OSM street only; second of two packages at this address; verified county pin",,33.745894,-116.418323
-JEANETTE CHRISTIAN,41606 Indian Trail,Rancho Mirage,92270,Suite A2; county lists it as 41606 INDIAN TRAIL ROAD A (unit A; no unit A2); pin is that county point; Census 77 m away; OSM 73 m away; same pin as 12/23,,33.745997,-116.414971
-KELLY LEGAN,70635 Sunny Ln,Rancho Mirage,92270,list zip was 92270-2340; 5-digit zip 92270 used; county 70635 SUNNY LN; Census 26 m away; OSM no match,,33.781289,-116.429532
-RICHARD ORME,37127 Marx Rd,Rancho Mirage,92270,list zip was 92270-2529; 5-digit zip 92270 used; county 37127 MARX RD; Census 258 m away; OSM 253 m away; low confidence,,33.776715,-116.429199
-ANN DEUTSCHER,70674 Boothill Rd,Rancho Mirage,92270,list zip was 92270-3406; 5-digit zip 92270 used; county 70674 BOOTHILL RD; Census 94 m away; OSM 92 m away; same pin as 11/25,,33.752967,-116.431291
-JARRETT-LUC LAPORTE,74924 Jasmine Way,Indian Wells,92210,county 74924 JASMINE WAY; Census 13 m away; OSM no match,,33.728540,-116.359712
-KIM DELSING,75145 Kavenish Way,Indian Wells,92210,"county 75145 KAVENISH WAY, INDIAN WELLS 92210, in sequence on Kavenish Way; Census 66 m away; OSM no match",,33.710639,-116.354074
-DEREK HANSON,76364 Via Chianti,Indian Wells,92210,county 76364 VIA CHIANTI; Census 33 m away; OSM 22 m away (a second OSM 76364 point is 101 m away); same pin as 11/16 and 11/20,,33.732068,-116.332721
-LYNN JOHNSON,44360 Lakeside Dr,Indian Wells,92210,list zip was 92210-7643; 5-digit zip 92210 used; county 44360 LAKESIDE DR; Census 39 m away; OSM 40 m away; same pin as 12/14,,33.727361,-116.355506
-KEIRA PRIDE,71390 Gardess Road,Rancho Mirage,92270,county 71390 GARDESS RD; Census 26 m away; OSM no match,,33.736290,-116.418878
-CHUCK COWLEY,190 Kavenish Drive,Rancho Mirage,92270,"Suite 1197; county records 190 SOUTH KAVENISH DRIVE, Rancho Mirage 92270, in sequence with 188 and 192 South Kavenish (the only county 190 Kavenish); address kept as listed; Census 376 m away; OSM has 190 points only on West, North and East Kavenish Drive (street-line points, 243-534 m away); low confidence",,33.766516,-116.404460
-KATHERINE M GRIEVE,119 Tepin Way,Palm Desert,92260,"from shipping label; list zip was 92260-7347; 5-digit zip 92260 used; county 119 TEPIN WAY; Census 108 m away; OSM points are on the Tepin Way street line, 173 m and 220 m away; same pin as 12/07-12/23; low confidence",,33.679952,-116.419635
-RACHEL STERNBERG,4 Big Sioux Rd,Rancho Mirage,92270,from shipping label; county 4 BIG SIOUX RD; Census 49 m away; OSM 157 m away; low confidence (OSM),,33.782956,-116.421567
-MICHAELEEN PREST,47391 Calico Cactus Ln,Palm Desert,92260,from shipping label; list zip was 92260-6063; 5-digit zip 92260 used; county 47391 CALICO CACTUS LN; Census 26 m away; OSM 18 m away; same pin as 12/04 and 12/07,,33.703758,-116.387458
+JARRETT-LUC LAPORTE,74924 Jasmine Way,Indian Wells,92210,,,33.728540,-116.359712
+KIM DELSING,75145 Kavenish Way,Indian Wells,92210,,,33.710639,-116.354074
+DEREK HANSON,76364 Via Chianti,Indian Wells,92210,,,33.732068,-116.332721
+LYNN JOHNSON,44360 Lakeside Dr,Indian Wells,92210,,,33.727361,-116.355506
+TEHSINA RAHHAL,75800 Via Livorno,Indian Wells,92210,,,,
+CINDY ARRIETA,77777 Country Club Dr,Palm Desert,92211,Apt 249,,33.756164,-116.306693
+CONNIE SHERMAN,317 White Horse Trail,Palm Desert,92211,,,33.754415,-116.334464
+VERB HOTEL,77971 Wildcat Drive,Palm Desert,92211,#F,,33.764557,-116.304480
+LUIS FERNANDO GARCIA MOR...,40780 Breezy Pass Rd,Palm Desert,92211,Unit A,,33.751356,-116.305863
+LUC DUGAL,1111 Desert Falls Pkwy,Palm Desert,92211,,,33.761455,-116.350032
+ZAY AISPURO,35515 Bains Ave,Palm Desert,92211,,,33.788850,-116.381004
+JANET MANDARANO,230 Running Springs Dr,Palm Desert,92211,,,33.751131,-116.348850
+OBELISK BEAUTY,402 Vista Creek,Palm Desert,92260,,,33.684623,-116.399188
+KAMMU DISTRIBUTION LLC,73969 Krug Ave,Palm Desert,92260,,,33.731676,-116.374488
+CARL LEE,28 Joya Drive,Palm Desert,92260,,,33.745426,-116.380066
+STEPHEN WALLMARK,45640 Mountain View Ave,Palm Desert,92260,,,33.716713,-116.374311
+CHRIS PEREZ,73250 Catalina Way,Palm Desert,92260,,,33.726559,-116.386772
+SASHA MONDO,46310 Burroweed Lane,Palm Desert,92260,,,33.711954,-116.382216
+THE LIVING DESERT ZOO AND GARDENS,47900 Portola Ave,Palm Desert,92260,,,33.701297,-116.374703
+BLONDE CLOTHING,73200 El Paseo,Palm Desert,92260,Suite 3A,,33.720037,-116.387186
+CAROL BERG DDS,72405 Park View Drive,Palm Desert,92260,Ste. B,,33.731965,-116.402094
+LENSCRAFTERS 5784 DESERT CROSSING,72393 Highway 111,Palm Desert,92260,Suite A,,33.726334,-116.403141
+LENSCRAFTERS 5784 DESERT CROSSING,72393 Highway 111,Palm Desert,92260,Suite A,,33.726334,-116.403141
+JAMES PARSONS,47304 Abdel Cir,Palm Desert,92260,,,33.705385,-116.379934
+KAYLA,73475 Foxtail Ln,Palm Desert,92260,,,33.692104,-116.383008
+JANE CLARK,71049 Early Times Rd,Rancho Mirage,92270,,,33.759354,-116.424693
+INDIGO EUROPEAN MOTORCARS LLC,71387 Highway 111,Rancho Mirage,92270,,,33.745894,-116.418323
+DEAN GREENBERG,4 Hamlet Court,Rancho Mirage,92270,,,33.769018,-116.429255
+INDIGO EUROPEAN MOTORCARS LLC,71387 Highway 111,Rancho Mirage,92270,,,33.745894,-116.418323
+ASTON MARTIN RANCHO MIRAGE,71387 Highway 111,Rancho Mirage,92270,,,33.745894,-116.418323
+KEIRA PRIDE,71390 Gardess Road,Rancho Mirage,92270,,,33.736290,-116.418878
+CHUCK COWLEY,190 Kavenish Drive,Rancho Mirage,92270,Suite 1197,,33.766516,-116.404460
+SUSAN SAGUM,21 Creekside Drive,Rancho Mirage,92270,,,33.769951,-116.429900
+ROBBIE FRINK,32 Mount San Jacinto Circle,Rancho Mirage,92270,,,33.7687252,-116.4600418
+MICHAEL C. DELLA VOLPE,71885 Eleanora Lane,Rancho Mirage,92270,,,33.744683,-116.409068
+STEVEN LAKE,68 Dartmouth Drive,Rancho Mirage,92270,,,33.772007,-116.419265
+"LEE & BYEOUN, DDS, INC.",35900 Bob Hope Drive,Rancho Mirage,92270,Suite 110,,33.789740,-116.405359
+SPENCER BRAY,25 Mission Ct,Rancho Mirage,92270,,,33.787466,-116.433141
+INDIGO EUROPEAN MOTORCARS LLC,71387 Highway 111,Rancho Mirage,92270,,,33.745894,-116.418323
+BILL STAPLES,4 Sierra Vista Dr,Rancho Mirage,92270,,,,
+MONTY COLLINS INTERIOR DESIGN,4 Stephens Court,Rancho Mirage,92270,,,33.761924,-116.423949
+ASTON MARTIN RANCHO MIRAGE,71387 Highway 111,Rancho Mirage,92270,,,33.745894,-116.418323
+JEANETTE CHRISTIAN,41606 Indian Trail,Rancho Mirage,92270,Suite A2,,33.745997,-116.414971
+KELLY LEGAN,70635 Sunny Ln,Rancho Mirage,92270,,,33.781289,-116.429532
