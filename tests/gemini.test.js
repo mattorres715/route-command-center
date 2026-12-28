@@ -62,6 +62,77 @@ eq(overlap.stops.map(s => s.name), [
   'Attn: Niliya'
 ], 'distinct recipients at the same address stay separate');
 eq(overlap.stops[0].flags.indexOf('Duplicate address') >= 0, true, 'same-address different names stay flagged for review');
+eq(overlap.multiPkg, 0, 'untracked overlaps are not counted as multi-package stops');
+eq(overlap.stops[0].notes.indexOf('pkgs'), -1, 'untracked overlap does not add a package-count note');
+
+eq(P.GEMINI_PROMPT.indexOf('{"stops":[{"name":"","address":"","city":"","zip":"","notes":"","tracking":""}]}') >= 0, true, 'Gemini prompt asks for tracking on each stop');
+eq(P.GEMINI_PROMPT.indexOf('5309982705') >= 0, true, 'Gemini prompt names a sample DHL tracking number');
+eq(P.normalizeGeminiStop({ name: 'X', address: '1 Main St', city: '', zip: '', notes: '', tracking: '5309-982 705' }).tracking, '5309982705', 'tracking keeps digits only');
+eq(P.normalizeGeminiStop({ name: 'X', address: '1 Main St', city: '', zip: '', notes: '' }).tracking, '', 'missing tracking stays empty');
+eq(P.parseGeminiPayload({ stops: [{ name: 'ANN', address: '10 Main St', city: 'Indio', zip: '92201', notes: '', tracking: '2582014256' }] })[0].tracking, '2582014256', 'parsed Gemini stops keep the tracking number');
+
+const csvOut = P.stopsToCsv([{ name: 'ANN', addr: '10 Main St', city: 'Indio', zip: '92201', notes: '2 pkgs', tracking: '2582014256' }]);
+eq(csvOut.split('\n')[0], 'name,address,city,zip,notes,cutoff,lat,lng', 'CSV export stays 8 columns');
+eq(csvOut.indexOf('tracking') < 0 && csvOut.indexOf('2582014256') < 0, true, 'CSV export does not include tracking numbers');
+
+const sameTrack = P.dedupePhotoStops([
+  { name: 'LENSCRAFTERS', addr: '71800 Highway 111', city: 'Rancho Mirage', zip: '92270', notes: 'Suite A', tracking: '2582014256' },
+  { name: 'LENSCRAFTERS', addr: '71800 Highway 111', city: 'Rancho Mirage', zip: '92270', notes: 'Suite A', tracking: '2582014256' }
+]);
+eq(sameTrack.stops.length, 1, 'scrolled overlap with the same tracking number stays 1 stop');
+eq(sameTrack.merged, 1, 'same-tracking overlap increments merged');
+eq(sameTrack.multiPkg, 0, 'same-tracking overlap is not a multi-package stop');
+eq(sameTrack.stops[0].notes, 'Suite A', 'same-tracking overlap does not add a 2 pkgs note');
+
+const missingTrack = P.dedupePhotoStops([
+  { name: 'LENSCRAFTERS', addr: '71800 Highway 111', city: 'Rancho Mirage', zip: '92270', notes: 'Suite A', tracking: '2582014256' },
+  { name: 'LENSCRAFTERS', addr: '71800 Highway 111', city: 'Rancho Mirage', zip: '92270', notes: 'Suite A', tracking: '' }
+]);
+eq(missingTrack.stops.length, 1, 'scrolled overlap with missing tracking stays 1 stop');
+eq(missingTrack.merged, 1, 'missing-tracking overlap increments merged');
+eq(missingTrack.multiPkg, 0, 'missing-tracking overlap is not a multi-package stop');
+eq(missingTrack.stops[0].notes, 'Suite A', 'missing-tracking overlap does not add a 2 pkgs note');
+
+const lens = P.dedupePhotoStops([
+  { name: 'LENSCRAFTERS', addr: '71800 Highway 111', city: 'Rancho Mirage', zip: '92270', notes: 'Suite A', tracking: '2582014256' },
+  { name: 'LENSCRAFTERS', addr: '71800 Highway 111', city: 'Rancho Mirage', zip: '92270', notes: 'Suite A', tracking: '2582003966' }
+]);
+eq(lens.stops.length, 1, 'two LensCrafters packages at the same stop stay 1 stop');
+eq(lens.merged, 0, 'distinct tracking numbers are combined as packages, not counted as scrolled overlaps');
+eq(lens.multiPkg, 1, 'two distinct LensCrafters tracking numbers count as one multi-package stop');
+eq(lens.stops[0].notes, 'Suite A · 2 pkgs', 'LensCrafters notes keep Suite A and add 2 pkgs');
+
+const indigoPkgs = P.dedupePhotoStops([
+  { name: 'INDIGO EUROPEAN MOTORCARS LLC', addr: '71387 Highway 111', city: 'Rancho Mirage', zip: '92270', notes: '', tracking: '5309982705' },
+  { name: 'INDIGO EUROPEAN MOTORCARS LLC', addr: '71387 Highway 111', city: 'Rancho Mirage', zip: '92270', notes: '', tracking: '5309982706' },
+  { name: 'INDIGO EUROPEAN MOTORCARS LLC', addr: '71387 Highway 111', city: 'Rancho Mirage', zip: '92270', notes: '', tracking: '5309982707' },
+  { name: 'INDIGO EUROPEAN MOTORCARS LLC', addr: '71387 Highway 111', city: 'Rancho Mirage', zip: '92270', notes: '', tracking: '5309982706' }
+]);
+eq(indigoPkgs.stops.length, 1, 'three Indigo packages plus a scrolled duplicate stay 1 stop');
+eq(indigoPkgs.merged, 1, 'only the repeated Indigo tracking number counts as a scrolled overlap');
+eq(indigoPkgs.multiPkg, 1, 'Indigo with 3 distinct tracking numbers is one multi-package stop');
+eq(indigoPkgs.stops[0].notes, '3 pkgs', 'Indigo notes show 3 pkgs, not 4 pkgs');
+
+const alreadyNoted = P.dedupePhotoStops([
+  { name: 'INDIGO EUROPEAN MOTORCARS LLC', addr: '71387 Highway 111', city: 'Rancho Mirage', zip: '92270', notes: '3 pkgs', tracking: '5309982705' },
+  { name: 'INDIGO EUROPEAN MOTORCARS LLC', addr: '71387 Highway 111', city: 'Rancho Mirage', zip: '92270', notes: '', tracking: '5309982706' },
+  { name: 'INDIGO EUROPEAN MOTORCARS LLC', addr: '71387 Highway 111', city: 'Rancho Mirage', zip: '92270', notes: '', tracking: '5309982707' }
+]);
+eq(alreadyNoted.stops[0].notes, '3 pkgs', 'an existing N pkgs note is not appended again');
+
+const sharedAddr = P.dedupePhotoStops([
+  { name: 'INDIGO EUROPEAN MOTORCARS LLC', addr: '71387 Highway 111', city: 'Rancho Mirage', zip: '92270', notes: '', tracking: '5309982705' },
+  { name: 'INDIGO EUROPEAN MOTORCARS LLC', addr: '71387 Highway 111', city: 'Rancho Mirage', zip: '92270', notes: '', tracking: '5309982706' },
+  { name: 'INDIGO EUROPEAN MOTORCARS LLC', addr: '71387 Highway 111', city: 'Rancho Mirage', zip: '92270', notes: '', tracking: '5309982707' },
+  { name: 'ASTON MARTIN RANCHO MIRAGE', addr: '71387 Highway 111', city: 'Rancho Mirage', zip: '92270', notes: '', tracking: '4411002201' },
+  { name: 'ASTON MARTIN RANCHO MIRAGE', addr: '71387 Highway 111', city: 'Rancho Mirage', zip: '92270', notes: '', tracking: '4411002202' }
+]);
+eq(sharedAddr.stops.map(s => ({ name: s.name, notes: s.notes })), [
+  { name: 'INDIGO EUROPEAN MOTORCARS LLC', notes: '3 pkgs' },
+  { name: 'ASTON MARTIN RANCHO MIRAGE', notes: '2 pkgs' }
+], 'Indigo and Aston Martin at the same address stay separate stops with their own pkg counts');
+eq(sharedAddr.multiPkg, 2, 'both shared-address recipients count as multi-package stops');
+eq(sharedAddr.stops[0].flags.indexOf('Duplicate address') >= 0, true, 'shared-address multi-package stops stay flagged for review');
 
 eq(P.geminiRequestBody('abc', 'image/jpeg').generationConfig, { responseMimeType: 'application/json', temperature: 0 }, 'Gemini requests ask for JSON at temperature 0');
 eq(P.GEMINI_MODELS[0], 'gemini-2.5-flash', 'primary Gemini model is gemini-2.5-flash');
