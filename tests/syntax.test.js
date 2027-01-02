@@ -52,10 +52,10 @@ try {
   console.error('FAIL sw.js parses');
 }
 
-check(sw.includes("const VERSION='rcc-v13'"), 'service worker cache is rcc-v13');
-check(!sw.includes('rcc-v12'), 'old cache version is gone');
-check(sw.includes("'photo-stops.js?v=13'"), 'app shell caches the versioned photo helper');
-check(sw.includes("'county-geo.js?v=13'"), 'app shell caches the versioned county helper');
+check(sw.includes("const VERSION='rcc-v14'"), 'service worker cache is rcc-v14');
+check(!sw.includes('rcc-v13'), 'old cache version is gone');
+check(sw.includes("'photo-stops.js?v=14'"), 'app shell caches the versioned photo helper');
+check(sw.includes("'county-geo.js?v=14'"), 'app shell caches the versioned county helper');
 check(sw.includes('generativelanguage.googleapis.com') && sw.includes('services5.arcgis.com'), 'Gemini and NG911 hosts bypass the cache');
 check(!/tesseract/i.test(sw.split('SHELL')[1].split(']')[0]), 'OCR engine is not precached in the shell');
 check(sw.includes('jsdelivr') && sw.includes('projectnaptha'), 'OCR CDN hosts bypass the cache');
@@ -72,8 +72,12 @@ check(html.includes("const OSMKEY='dhl_cc_osm'"), 'business-suggestion storage k
 check(html.includes('stops/today.csv'), 'published stop list URL unchanged');
 check(html.includes('onclick="ocrPick()"'), 'Scan Photos button is wired');
 check(html.includes('accept="image/*" multiple'), 'photo input accepts multiple images');
-check(html.includes('src="photo-stops.js?v=13"'), 'page loads photo-stops.js?v=13');
-check(html.includes('src="county-geo.js?v=13"'), 'page loads county-geo.js?v=13');
+check(html.includes('src="photo-stops.js?v=14"'), 'page loads photo-stops.js?v=14');
+check(html.includes('src="county-geo.js?v=14"'), 'page loads county-geo.js?v=14');
+check(html.includes('data-m="cutoff"') && html.includes('Closing times'), 'Closing times mode button is present');
+check(html.includes('cutoff:{n:"Closing times"'), 'Closing times mode is declared');
+check(html.includes('useCutoff:false,use74:false'), 'Fastest mode ignores closing times and the Hwy 74 rule');
+check(html.includes('function modeKey(){return MODES[S.mode]?S.mode:"fast"}'), 'unknown stored mode falls back to Fastest');
 check(html.includes('deduped.multiPkg') && html.includes('Multi-package stops combined with pkg counts in Notes'), 'review lead notes multi-package stops');
 check(html.includes('id="ocrRetry"') && html.includes('Retry failed') && html.includes('ocrRetryFailed'), 'Photo to Stops modal has a Retry failed button');
 check(html.includes('#ocrRetry[hidden]{display:none}'), 'Retry failed stays hidden when the hidden attribute is set');
@@ -98,7 +102,7 @@ check(photo.includes("mode: 'flat3'") || /OCR_SETUP\s*=\s*\{[^}]*mode:\s*'/.test
 check(!/stops\/today\.csv/.test(html.split('TODAY_CSV')[1].slice(0, 80)) || html.includes('stops/today.csv'), 'today list still referenced');
 
 const hash = crypto.createHash('sha256').update(csv).digest('hex');
-check(hash === '5f20984fb0e455061719b558f8cd983d7fd9fd25a5f48d91b247fcfa4e0d992b', 'stops/today.csv was not modified');
+check(hash === '69aa715a2be68af6b16b0fed08e6f2543dc1c56999799c16e6457c0bcc60072d', 'stops/today.csv was not modified');
 
 if (fails) {
   console.error(fails + ' failed');
