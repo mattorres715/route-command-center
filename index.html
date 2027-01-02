@@ -75,6 +75,7 @@ section.box h2{font-size:17px;margin:0;font-weight:600}small{color:var(--mut)}la
 .osm{border:1px solid var(--ac);background:var(--navon);border-radius:14px;padding:10px 12px;display:grid;gap:8px}.osm .row button{min-height:48px}.osmc{font-size:11px}
 #toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:#323232;color:#fff;padding:12px 18px;border-radius:8px;z-index:2000;max-width:92%;box-shadow:var(--sh);font-weight:500}body.dark #toast{background:#e8eaed;color:#202124}#toast[hidden]{display:none}
 #mode{top:124px;left:12px}button[data-m].on{background:var(--ac);color:var(--onac)}
+.modepick{display:flex;flex-wrap:wrap;gap:8px}.modepick button{flex:1 1 calc(50% - 8px);min-width:min(100%,9.5rem);padding:8px 10px;white-space:nowrap;font-size:14px}
 @media(max-width:799px){main{grid-template-columns:1fr}#mapwrap,#side,#stops,#tools{display:none}
  body[data-tab=map] #mapwrap{display:block}body[data-tab=stops] #side,body[data-tab=tools] #side{display:block}
  body[data-tab=stops] #stops,body[data-tab=tools] #tools{display:block}}
@@ -139,7 +140,7 @@ section.box h2{font-size:17px;margin:0;font-weight:600}small{color:var(--mut)}la
 <small id="plInfo"></small>
 <button class="pri" onclick="optimize()">⚡ Optimize route</button>
 <label>Route mode</label>
-<div class="row"><button data-m="fast" onclick="setMode('fast',true)">⚡ Fastest</button><button data-m="biz" onclick="setMode('biz',true)">🏢 Business</button><button data-m="color" onclick="setMode('color',true)">⭐ Priority A/B/C</button></div>
+<div class="modepick"><button data-m="fast" onclick="setMode('fast',true)">⚡ Fastest</button><button data-m="cutoff" onclick="setMode('cutoff',true)">⏰ Closing times</button><button data-m="biz" onclick="setMode('biz',true)">🏢 Business first</button><button data-m="color" onclick="setMode('color',true)">⭐ Priority A/B/C</button></div>
 <small id="modeInfo"></small>
 <div class="row"><label>Start time<input type="time" id="t0" onchange="render()"></label><label>Min per stop<input type="number" id="svc" value="2" min="0" max="30" onchange="render()"></label><label>Fallback mph<input type="number" id="spd" value="25" min="5" max="60" onchange="render()"></label></div>
 <div class="row"><button onclick="toggleView()" id="vbtn">Showing: current order</button><button onclick="retryGeo()">Retry address lookups</button><button onclick="recheckAll()">Re-check all locations</button></div>
@@ -187,8 +188,8 @@ section.box h2{font-size:17px;margin:0;font-weight:600}small{color:var(--mut)}la
 <div class="row"><button type="button" class="pri" onclick="ocrLoad()">Load into Route</button><button type="button" onclick="ocrDownload()">Download CSV</button></div>
 </div></div></div>
 <input type="file" id="ocrFiles" accept="image/*" multiple hidden>
-<script src="photo-stops.js?v=13"></script>
-<script src="county-geo.js?v=13"></script>
+<script src="photo-stops.js?v=14"></script>
+<script src="county-geo.js?v=14"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 const $=s=>document.querySelector(s),esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -398,7 +399,7 @@ function stats(){const t=stops(),d=t.filter(s=>s.st==='done').length,o=t.filter(
  const ns=[...new Set(t.map(s=>s.city||s.zip||'').filter(Boolean))].sort(),f=$('#fn'),cur=f.value;f.innerHTML='<option value="">Any area</option>'+ns.map(n=>`<option>${esc(n)}</option>`).join('');f.value=cur;
  const L=t.filter(s=>s.lat!=null&&open(s)),oL=[...L].sort((a,b)=>a.n-b.n);$('#vbtn').textContent='Showing: '+(view==='orig'?'original order':'current order');
  if(L.length>1)$('#optInfo').dataset.cmp=`Original order ≈ ${km(len(oL))} km, current order ≈ ${km(len(L))} km (straight-line, open stops only).`;
- $('#optInfo').textContent=($('#optInfo').dataset.cmp?$('#optInfo').dataset.cmp+' ':'')+'Times use the free OpenStreetMap road-routing service (no live traffic). The order comes from a search that tries many sequences; it is a strong plan, not a proven optimum. Closing times count most, then your Route mode. If routing is unreachable, straight-line estimates are used.'}
+ $('#optInfo').textContent=($('#optInfo').dataset.cmp?$('#optInfo').dataset.cmp+' ':'')+'Times use the free OpenStreetMap road-routing service (no live traffic). The order comes from a search that tries many sequences; it is a strong plan, not a proven optimum. Fastest ignores closing times; Closing times, Business first, and Priority A/B/C respect them. If routing is unreachable, straight-line estimates are used.'}
 const FLT={all:()=>true,done:s=>s.st==="done",left:s=>open(s),A:s=>open(s)&&s.pr==="A",check:s=>s.lat==null||!s.ver||!!s.far},FLN={done:"Completed",left:"Remaining",A:"Priority A remaining",check:"Need check"};
 const vis=s=>flt==="all"?(s.st!=="done"||$("#showDone").checked):FLT[flt](s);
 function setFlt(k){flt=(flt===k||k==="all")?"all":k;render()}
@@ -446,12 +447,46 @@ async function roadMatrix(nodes){const pts=nodes.map((p,i)=>[i,p]).filter(x=>x[1
 const ZONE74={s:33.640,n:33.700,w:-116.430,e:-116.379},Z74P=60;
 const isIW=s=>!!s&&/indian wells/i.test(s.city||'')||(!!s&&String(s.zip||'').trim()==='92210');
 function in74(s){return !!s&&s.lat!=null&&s.lat>=ZONE74.s&&s.lat<=ZONE74.n&&s.lng>=ZONE74.w&&s.lng<=ZONE74.e&&!isIW(s)}
-function evalSeq(q,M,c){let t=c.t0,pv=0,k=0,r74=0;for(const i of q)if(in74(c.S[i]))r74++;for(const i of q){t+=M[pv][i];const s=c.S[i];k+=c.e*c.w(s)*(t-c.t0);if(in74(s))r74--;else if(r74>0&&isIW(s))k+=Z74P;if(s.cutoff){const l=t-mins(s.cutoff);if(l>0)k+=15*l}t+=c.sv;pv=i}if(c.end)t+=M[pv][c.end];return k+(t-c.t0)}
-function improve(q,M,c){let b=evalSeq(q,M,c),up=true;while(up){up=false;
- for(let i=0;i<q.length-1&&!up;i++)for(let j=i+1;j<q.length&&!up;j++){const r=q.slice(0,i).concat(q.slice(i,j+1).reverse(),q.slice(j+1)),k=evalSeq(r,M,c);if(k<b-1e-6){q=r;b=k;up=true}}
- for(let i=0;i<q.length&&!up;i++)for(let j=0;j<q.length&&!up;j++){if(i===j)continue;const r=q.slice(),x=r.splice(i,1)[0];r.splice(j,0,x);const k=evalSeq(r,M,c);if(k<b-1e-6){q=r;b=k;up=true}}}
- return[q,b]}
+function prep(c){if(c._p)return c;const n=c.S.length;c.wt=new Array(n);c.cut=new Array(n);c.z74=new Array(n);c.iw=new Array(n);for(let i=0;i<n;i++){const s=c.S[i];c.wt[i]=s?c.w(s):0;c.cut[i]=s&&s.cutoff?mins(s.cutoff):0;c.z74[i]=!!(s&&in74(s));c.iw[i]=!!(s&&isIW(s))}c._p=1;return c}
+function evalSeq(q,M,c){prep(c);let t=c.t0,pv=0,k=0,r74=0;if(c.use74)for(const i of q)if(c.z74[i])r74++;for(const i of q){t+=M[pv][i];k+=c.e*c.wt[i]*(t-c.t0);if(c.use74){if(c.z74[i])r74--;else if(r74>0&&c.iw[i])k+=Z74P}if(c.useCutoff&&c.cut[i]){const l=t-c.cut[i];if(l>0)k+=15*l}t+=c.sv;pv=i}if(c.end)t+=M[pv][c.end];return k+(t-c.t0)}
+function isTSP(c){return c.e===0&&!c.useCutoff&&!c.use74}
+function tspCost(q,M,end){let t=0,pv=0;for(let i=0;i<q.length;i++){t+=M[pv][q[i]];pv=q[i]}if(end)t+=M[pv][end];return t}
+function twoOptDelta(q,M,end,i,j){const n=q.length,A=i?q[i-1]:0,B=q[i],C=q[j],hasD=j<n-1||!!end,D=j<n-1?q[j+1]:end;let d=M[A][C]-M[A][B];if(hasD)d+=M[B][D]-M[C][D];for(let k=i;k<j;k++)d+=M[q[k+1]][q[k]]-M[q[k]][q[k+1]];return d}
+function reverseSeg(q,i,j){return q.slice(0,i).concat(q.slice(i,j+1).reverse(),q.slice(j+1))}
+function orOptSeq(q,i,L,t,rev){const blk=q.slice(i,i+L);if(rev)blk.reverse();const rest=q.slice(0,i).concat(q.slice(i+L));return rest.slice(0,t).concat(blk,rest.slice(t))}
+function orOptDelta(q,M,end,i,L,t,rev){const n=q.length,blk=q.slice(i,i+L);if(rev)blk.reverse();
+ const prev=i?q[i-1]:0,hasN=i+L<n||!!end,nxt=i+L<n?q[i+L]:end;let d=-M[prev][q[i]];
+ for(let k=0;k<L-1;k++)d-=M[q[i+k]][q[i+k+1]];if(hasN)d+=M[prev][nxt]-M[q[i+L-1]][nxt];
+ const rem=n-L,left=t?(t<=i?q[t-1]:q[t+L-1]):0,hasR=t<rem||!!end,right=t<rem?(t<i?q[t]:q[t+L]):end;
+ if(hasR)d-=M[left][right];d+=M[left][blk[0]];for(let k=0;k<L-1;k++)d+=M[blk[k]][blk[k+1]];if(hasR)d+=M[blk[L-1]][right];return d}
+function improve(q,M,c){q=q.slice();const tsp=isTSP(c),n=q.length;let b=tsp?tspCost(q,M,c.end):evalSeq(q,M,c),up=true;
+ while(up){up=false;
+  for(let i=0;i<n-1;i++)for(let j=i+1;j<n;j++){
+   if(tsp){const dlt=twoOptDelta(q,M,c.end,i,j);if(dlt<-1e-9){q=reverseSeg(q,i,j);b=tspCost(q,M,c.end);up=true}}
+   else{const r=reverseSeg(q,i,j),k=evalSeq(r,M,c);if(k<b-1e-6){q=r;b=k;up=true}}}
+  for(let L=1;L<=3;L++){if(n<L)continue;for(let i=0;i<=n-L;i++)for(let t=0;t<=n-L;t++){const revs=L===1?[false]:[false,true];
+   for(const rev of revs){if(!rev&&t===i)continue;
+    if(tsp){const dlt=orOptDelta(q,M,c.end,i,L,t,rev);if(dlt<-1e-9){q=orOptSeq(q,i,L,t,rev);b=tspCost(q,M,c.end);up=true}}
+    else{const r=orOptSeq(q,i,L,t,rev),k=evalSeq(r,M,c);if(k<b-1e-6){q=r;b=k;up=true}}}}}}
+ return[q,evalSeq(q,M,c)]}
 function nn(M,ids,from){const l=[...ids],o=[];let c=from;while(l.length){let bi=0;l.forEach((x,i)=>{if(M[c][x]<M[c][l[bi]])bi=i});c=l.splice(bi,1)[0];o.push(c)}return o}
+function insertCost(M,q,p,x,end){const prev=p?q[p-1]:0,next=p<q.length?q[p]:end;let add=M[prev][x];if(next){add+=M[x][next];add-=M[prev][next]}return add}
+function cheapestInsert(M,ids,end){const left=ids.slice(),q=[];while(left.length){let ba=0,bp=0,bk=Infinity;for(let a=0;a<left.length;a++){const x=left[a];for(let p=0;p<=q.length;p++){const k=insertCost(M,q,p,x,end);if(k<bk-1e-12){bk=k;ba=a;bp=p}}}q.splice(bp,0,left.splice(ba,1)[0])}return q}
+function insertAtBest(M,q,x,end){let bp=0,bk=Infinity;for(let p=0;p<=q.length;p++){const k=insertCost(M,q,p,x,end);if(k<bk-1e-12){bk=k;bp=p}}q.splice(bp,0,x);return q}
+function pnn(M,ids,c){let pr=[],cur=0;for(const g of [...new Set(ids.map(i=>c.w(c.S[i])))].sort((a,b)=>b-a)){const part=nn(M,ids.filter(i=>c.w(c.S[i])===g),cur);pr.push(...part);if(part.length)cur=part[part.length-1]}return pr}
+function cutoffSeed(M,ids,c){const withC=ids.filter(i=>c.S[i]&&c.S[i].cutoff).sort((a,b)=>mins(c.S[a].cutoff)-mins(c.S[b].cutoff)||a-b),rest=ids.filter(i=>!(c.S[i]&&c.S[i].cutoff)),q=[];
+ withC.forEach(x=>insertAtBest(M,q,x,c.end));const left=rest.slice();
+ while(left.length){let ba=0,bp=0,bk=Infinity;for(let a=0;a<left.length;a++){const x=left[a];for(let p=0;p<=q.length;p++){const k=insertCost(M,q,p,x,c.end);if(k<bk-1e-12){bk=k;ba=a;bp=p}}}q.splice(bp,0,left.splice(ba,1)[0])}
+ return q}
+function rng(seed){let sd=seed|0;return()=>{sd=sd+0x6D2B79F5|0;let t=Math.imul(sd^sd>>>15,1|sd);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function kick(q,rnd){const n=q.length,r=q.slice();if(n<8){for(let z=0;z<3;z++){const i=rnd()*n|0,j=rnd()*n|0,x=r.splice(i,1)[0];r.splice(j,0,x)}return r}
+ const p1=1+(rnd()*(n-3)|0),p2=p1+1+(rnd()*(n-p1-2)|0),p3=p2+1+(rnd()*(n-p2-1)|0);
+ const A=r.slice(0,p1),B=r.slice(p1,p2),C=r.slice(p2,p3),D=r.slice(p3);return rnd()<0.5?A.concat(D,C,B):A.concat(C,B,D)}
+async function planOrder(M,ids,c){prep(c);const seeds=[nn(M,ids,0),cheapestInsert(M,ids,c.end)];if(c.e>0)seeds.push(pnn(M,ids,c));if(c.useCutoff)seeds.push(cutoffSeed(M,ids,c));
+ let best=null,bc=1e18;for(const sd of seeds){if(!sd||!sd.length)continue;const[q,k]=improve(sd,M,c);if(k<bc){best=q;bc=k}}
+ const rnd=rng(12345),ms=c.ms==null?1800:c.ms,until=Date.now()+ms;
+ while(Date.now()<until){const[r,k]=improve(kick(best,rnd),M,c);if(k<bc-1e-6){best=r;bc=k}await new Promise(ok=>setTimeout(ok,0))}
+ return best}
 async function optimize(){if(busy)return;const all=stops(),fin=all.filter(s=>!open(s)),pool=all.filter(s=>open(s)&&s.lat!=null),rest=all.filter(s=>open(s)&&s.lat==null);
  if(pool.length<2)return toast("Need at least 2 located open stops. Fix the purple ones first.");
  busy=true;try{
@@ -460,17 +495,15 @@ async function optimize(){if(busy)return;const all=stops(),fin=all.filter(s=>!op
  const nodes=[startPt||null,...pool,...(endPt?[endPt]:[])];let M,src="road";
  try{M=await roadMatrix(nodes)}catch(e){src="straight-line";const v=parseFloat($("#spd").value)||25;M=nodes.map(a=>nodes.map(b=>a&&b?hav(a,b)*1.3/1.609/v*60:0))}
  const sv=parseFloat($("#svc").value)||0,tv=$("#t0").value,t0=tv?mins(tv):new Date().getHours()*60+new Date().getMinutes();
- const c={S:nodes,w:MODES[S.mode||"fast"].w,e:MODES[S.mode||"fast"].e,sv,t0,end:endPt?pool.length+1:0},ids=pool.map((_,i)=>i+1);
- let pr=[],cur=0;for(const g of [...new Set(ids.map(i=>c.w(nodes[i])))].sort((a,b)=>b-a)){const part=nn(M,ids.filter(i=>c.w(nodes[i])===g),cur);pr.push(...part);if(part.length)cur=part[part.length-1]}
- let best=null,bc=1e18;for(const sd of [nn(M,ids,0),pr]){const[q,k]=improve(sd,M,c);if(k<bc){best=q;bc=k}}
- let sd=12345;const rnd=()=>{sd=sd+0x6D2B79F5|0;let t=Math.imul(sd^sd>>>15,1|sd);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
- const end=Date.now()+1500;while(Date.now()<end){const q=best.slice();for(let z=0;z<3;z++){const i=rnd()*q.length|0,j=rnd()*q.length|0,x=q.splice(i,1)[0];q.splice(j,0,x)}const[r,k]=improve(q,M,c);if(k<bc-1e-6){best=r;bc=k}await new Promise(r=>setTimeout(r,0))}
+ const m=MODES[S.mode]||MODES.fast;
+ const c={S:nodes,w:m.w,e:m.e,sv,t0,end:endPt?pool.length+1:0,useCutoff:!!m.useCutoff,use74:!!m.use74},ids=pool.map((_,i)=>i+1);
+ const best=await planOrder(M,ids,c);
  const out=best.map(i=>nodes[i]);D().stops=[...fin,...out,...rest];view="cur";RM={};groupByColor=false;
  nodes.forEach((a,x)=>{if(x>pool.length||(x===0&&!startPt))return;nodes.forEach((b,y)=>{if(y&&y<=pool.length&&x!==y)RM[(x?a.id:"S")+"|"+b.id]=M[x][y]});if(endPt&&x>0)RM[a.id+"|E"]=M[x][pool.length+1]});
  routeLine=null;if(src==="road"){try{const j=await(await fetch("https://router.project-osrm.org/route/v1/driving/"+[...(startPt?[startPt]:[]),...out,...(endPt?[endPt]:[])].map(pt).join(";")+"?overview=full&geometries=geojson")).json();if(j.code==="Ok")routeLine=j.routes[0].geometry.coordinates.map(q=>[q[1],q[0]])}catch(e){}}
  save();render(true);show("map");
  const nl=D().stops.filter(late).length,lst=out[out.length-1],tot=(lst&&lst.eta!=null?Math.round(lst.eta+sv-t0):0)+(endPt?Math.round(M[best[best.length-1]][pool.length+1]):0),ap=out.map((s,i)=>s.pr==="A"?i+1:0).filter(Boolean);
- toast(`${MODES[S.mode||"fast"].n} route ready: ${out.length} stops, about ${Math.floor(tot/60)}h ${tot%60}m, done around ${f12(t0+tot)} (${src==="road"?"road times, no live traffic":"straight-line estimates"}).${ap.length?" Priority A at #"+ap.join(", #")+".":""}${nl?" "+nl+" may miss a cutoff.":""}`)
+ toast(`${m.n} route ready: ${out.length} stops, about ${Math.floor(tot/60)}h ${tot%60}m, done around ${f12(t0+tot)} (${src==="road"?"road times, no live traffic":"straight-line estimates"}).${ap.length?" Priority A at #"+ap.join(", #")+".":""}${nl?" "+nl+" may miss a cutoff.":""}`)
  }finally{busy=false}}
 async function setPlace(k){const q=$(k==="s"?"#sIn":"#eIn").value.trim();if(!q)return toast("Type an address or place first");toast("Searching…");
  try{const j=await(await fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&viewbox=-116.75,33.98,-116.0,33.5&q="+encodeURIComponent(q))).json();
@@ -525,12 +558,14 @@ function applyBase(){BASES.forEach(b=>{b.day.remove();b.night.remove()});const b
 const BIZRX=/\b(inc|llc|ltd|corp|co|company|club|bank|hotel|resort|school|academy|medical|health|center|centre|dental|dentist|clinic|hospital|golf|shop|store|boutique|motorcars|motors|apple|ups|hoa|office|management|marriott|hyatt|restaurant|cafe|salon|spa|church|studio|gallery|realty|insurance|law|attorney|design|designs|tile|audio|wearhouse|bedrosians|association|properties|partners|group|services|solutions|market|pharmacy|bar|grill|fitness|gym|plaza|mall|institute|foundation)\b/i;
 function isBiz(s){if(s.biz===true||s.biz===false)return s.biz;return !!(s.cutoff||s.known||/\b(ste|suite|bldg|building|pmb)\b/i.test(s.addr||"")||BIZRX.test(s.name||""))}
 function setBiz(id,v){const s=byId(id);snap();if(v==="auto")delete s.biz;else s.biz=v==="1";save();render()}
-const MODES={fast:{n:"Fastest",ic:"⚡",e:0,w:()=>0,d:"Shortest total drive time. Only closing times and the Bighorn/74-before-Indian Wells rule can change the order. Color tags are ignored."},
- biz:{n:"Business first",ic:"🏢",e:1,w:s=>(isBiz(s)?1:0)+(s.pr==="A"?.5:s.pr==="B"?.2:0),d:"Businesses (they close) come earlier and homes later. Closing times are respected. Color tags are ignored."},
- color:{n:"Priority A/B/C",ic:"⭐",e:8,w:s=>s.pr==="A"?1:s.pr==="B"?.5:0,d:"Priority A stops first, then B, then C (set priority in a stop's Edit section). Color tags are ignored. A tight closing time can still override."}};
-function modeUI(){const k=S.mode||"fast",m=MODES[k];$("#mode").textContent=m.ic+" "+m.n;document.querySelectorAll("[data-m]").forEach(b=>b.classList.toggle("on",b.dataset.m===k));$("#modeInfo").textContent=m.d}
-function setMode(k,run){S.mode=k;save();modeUI();if(run)optimize()}
-function cycleMode(){const ks=Object.keys(MODES),k=ks[(ks.indexOf(S.mode||"fast")+1)%ks.length];setMode(k,false);toast("Mode: "+MODES[k].n+". Tap ⚡ Optimize to reorder. "+MODES[k].d)}
+const MODES={fast:{n:"Fastest",ic:"⚡",e:0,w:()=>0,useCutoff:false,use74:false,d:"Pure shortest drive time. Ignores closing times, businesses, the Hwy 74 rule, and color tags."},
+ cutoff:{n:"Closing times",ic:"⏰",e:0,w:()=>0,useCutoff:true,use74:false,d:"Shortest drive time while beating saved closing times. Ignores business-first bias, the Hwy 74 rule, and color tags."},
+ biz:{n:"Business first",ic:"🏢",e:1,w:s=>(isBiz(s)?1:0)+(s.pr==="A"?.5:s.pr==="B"?.2:0),useCutoff:true,use74:true,d:"Businesses earlier and homes later. Respects closing times and the Bighorn/74-before-Indian Wells rule. Color tags are ignored."},
+ color:{n:"Priority A/B/C",ic:"⭐",e:8,w:s=>s.pr==="A"?1:s.pr==="B"?.5:0,useCutoff:true,use74:false,d:"Priority A stops first, then B, then C (set priority in a stop's Edit section). Respects closing times. Color tags are ignored."}};
+function modeKey(){return MODES[S.mode]?S.mode:"fast"}
+function modeUI(){const k=modeKey(),m=MODES[k];$("#mode").textContent=m.ic+" "+m.n;document.querySelectorAll("[data-m]").forEach(b=>b.classList.toggle("on",b.dataset.m===k));$("#modeInfo").textContent=m.d}
+function setMode(k,run){S.mode=MODES[k]?k:"fast";save();modeUI();if(run)optimize()}
+function cycleMode(){const ks=Object.keys(MODES),k=ks[(ks.indexOf(modeKey())+1)%ks.length];setMode(k,false);toast("Mode: "+MODES[k].n+". Tap ⚡ Optimize to reorder. "+MODES[k].d)}
 function cycleBase(){bIdx=(bIdx+1)%BASES.length;applyBase()}
 function toggleView(){view=view==='cur'?'orig':'cur';render()}
 // ---------- import / export ----------
